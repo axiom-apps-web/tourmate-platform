@@ -2,6 +2,7 @@ using Tourmate.Platform.Iam.Application.CommandServices;
 using Tourmate.Platform.Iam.Application.QueryServices;
 using Tourmate.Platform.Iam.Domain.Model.Commands;
 using Tourmate.Platform.Iam.Domain.Model.Queries;
+using Tourmate.Platform.Iam.Domain.Model.ValueObjects;
 using Tourmate.Platform.Iam.Interfaces.Acl;
 
 namespace Tourmate.Platform.Iam.Application.Acl;
@@ -9,9 +10,9 @@ namespace Tourmate.Platform.Iam.Application.Acl;
 public class IamContextFacade(IUserCommandService userCommandService, IUserQueryService userQueryService)
     : IIamContextFacade
 {
-    public async Task<int> CreateUser(string username, string password, CancellationToken cancellationToken)
+    public async Task<int> CreateUser(string username, string password, string role, CancellationToken cancellationToken)
     {
-        var signUpCommand = new SignUpCommand(username, password);
+        var signUpCommand = new SignUpCommand(username, password, Enum.Parse<ERoles>(role, true));
         var signUpResult = await userCommandService.Handle(signUpCommand, cancellationToken);
         if (signUpResult.IsFailure) return 0;
         var getUserByUsernameQuery = new GetUserByUsernameQuery(username);
