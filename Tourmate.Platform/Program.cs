@@ -46,6 +46,12 @@ using Cortex.Mediator.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Scalar.AspNetCore;
+using Tourmate.Platform.Profiles.Application.CommandServices;
+using Tourmate.Platform.Profiles.Application.Internal.CommandServices;
+using Tourmate.Platform.Profiles.Application.Internal.QueryServices;
+using Tourmate.Platform.Profiles.Application.QueryServices;
+using Tourmate.Platform.Profiles.Domain.Repositories;
+using Tourmate.Platform.Profiles.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
 using Tourmate.Platform.TourManagement.Application.CommandService;
 using Tourmate.Platform.TourManagement.Application.Internal.CommandServices;
 using Tourmate.Platform.TourManagement.Application.Internal.QueryServices;
@@ -194,7 +200,10 @@ builder.Services.AddScoped<IActiveTourRepository, ActiveTourRepository>();
 builder.Services.AddScoped<IActiveTourCommandService, ActiveTourCommandService>();
 builder.Services.AddScoped<IActiveTourQueryService, ActiveTourQueryService>();
 
-
+// Profiles Bounded Context Dependency Injection Configuration
+builder.Services.AddScoped<IProfileRepository, ProfileRepository>();
+builder.Services.AddScoped<IProfileCommandService, ProfileCommandService>();
+builder.Services.AddScoped<IProfileQueryService, ProfileQueryService>();
 // Mediator Configuration
 
 

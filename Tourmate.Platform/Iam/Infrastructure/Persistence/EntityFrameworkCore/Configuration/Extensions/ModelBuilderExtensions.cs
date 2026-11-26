@@ -18,5 +18,6 @@ public static class ModelBuilderExtensions
             .ValueGeneratedOnAdd();
         builder.Entity<User>().Property(u => u.Username).IsRequired();
         builder.Entity<User>().Property(u => u.PasswordHash).IsRequired();
+        builder.Entity<User>().Property(u => u.Role);
     }
 }
