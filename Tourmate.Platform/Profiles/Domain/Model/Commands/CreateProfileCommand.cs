@@ -1,3 +1,5 @@
+using Tourmate.Platform.Profiles.Domain.Model.ValueObjects;
+
 namespace Tourmate.Platform.Profiles.Domain.Model.Commands;
 
 /// <summary>
@@ -28,6 +30,7 @@ namespace Tourmate.Platform.Profiles.Domain.Model.Commands;
 ///     The country of the profile.
 /// </param>
 public record CreateProfileCommand(
+    UserId UserId,
     string FirstName,
     string LastName,
     string Email,

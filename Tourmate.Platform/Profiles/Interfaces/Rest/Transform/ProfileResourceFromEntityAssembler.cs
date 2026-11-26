@@ -25,6 +25,7 @@ public static class ProfileResourceFromEntityAssembler
         if (entity == null)
             throw new ArgumentNullException(nameof(entity),
                 "Profile entity cannot be null when converting to resource.");
-        return new ProfileResource(entity.Id, entity.FullName, entity.EmailAddress, entity.StreetAddress);
+        return new ProfileResource(entity.Id, entity.UserId.Id, entity.Name.FirstName, entity.Name.LastName,
+            entity.FullName, entity.EmailAddress, entity.StreetAddress);
     }
 }

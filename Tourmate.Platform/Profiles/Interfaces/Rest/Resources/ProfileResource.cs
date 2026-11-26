@@ -15,4 +15,4 @@ namespace Tourmate.Platform.Profiles.Interfaces.Rest.Resources;
 /// <param name="StreetAddress">
 ///     The street address of the profile
 /// </param>
-public record ProfileResource(int Id, string FullName, string Email, string StreetAddress);
+public record ProfileResource(int Id, int UserId, string FirstName, string LastName, string FullName, string Email, string StreetAddress);

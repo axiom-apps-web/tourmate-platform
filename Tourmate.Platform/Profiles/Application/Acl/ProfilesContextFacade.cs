@@ -22,12 +22,12 @@ public class ProfilesContextFacade(
 ) : IProfilesContextFacade
 {
     // inheritedDoc
-    public async Task<int> CreateProfile(string firstName, string lastName, string email, string street, string number,
+    public async Task<int> CreateProfile(UserId userId, string firstName, string lastName, string email, string street, string number,
         string city,
         string postalCode, string country, CancellationToken cancellationToken)
     {
         var createProfileCommand =
-            new CreateProfileCommand(firstName, lastName, email, street, number, city, postalCode, country);
+            new CreateProfileCommand(userId, firstName, lastName, email, street, number, city, postalCode, country);
         var result = await profileCommandService.Handle(createProfileCommand, cancellationToken);
         return result.Value?.Id.Value ?? 0;
     }

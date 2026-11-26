@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Tourmate.Platform.Profiles.Domain.Model.Commands;
 using Tourmate.Platform.Profiles.Interfaces.Rest.Resources;
 
@@ -27,6 +28,7 @@ public static class CreateProfileCommandFromResourceAssembler
             throw new ArgumentNullException(nameof(resource),
                 "CreateProfileResource cannot be null when converting to command.");
         return new CreateProfileCommand(
+            resource.UserId,
             resource.FirstName,
             resource.LastName,
             resource.Email,

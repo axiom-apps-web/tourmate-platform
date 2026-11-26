@@ -1,3 +1,5 @@
+using Tourmate.Platform.Profiles.Domain.Model.ValueObjects;
+
 namespace Tourmate.Platform.Profiles.Interfaces.Acl;
 
 /// <summary>
@@ -36,7 +38,8 @@ public interface IProfilesContextFacade
     /// <returns>
     ///     The id of the created profile if successful, 0 otherwise
     /// </returns>
-    Task<int> CreateProfile(string firstName,
+    Task<int> CreateProfile(UserId userId,
+        string firstName,
         string lastName,
         string email,
         string street,
