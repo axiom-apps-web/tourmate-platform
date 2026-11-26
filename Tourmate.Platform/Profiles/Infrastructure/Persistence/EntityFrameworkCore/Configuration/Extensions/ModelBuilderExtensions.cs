@@ -16,6 +16,10 @@ public static class ModelBuilderExtensions
             .HasConversion(new StronglyTypedIdConverter<ProfileId, int>(id => id.Value, value => new ProfileId(value)))
             .IsRequired()
             .ValueGeneratedOnAdd();
+        builder.Entity<Profile>().Property(p => p.UserId)
+            .HasConversion(new StronglyTypedIdConverter<UserId, int>(id => id.Id, value => new UserId(value)))
+            .HasColumnName("user_id")
+            .IsRequired();
         builder.Entity<Profile>().OwnsOne(p => p.Name,
             n =>
             {
