@@ -102,6 +102,10 @@ namespace Tourmate.Platform.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("password_hash");
 
+                    b.Property<int>("Role")
+                        .HasColumnType("int")
+                        .HasColumnName("role");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetime")
                         .HasColumnName("updated_at");
@@ -115,6 +119,27 @@ namespace Tourmate.Platform.Migrations
                         .HasName("p_k_users");
 
                     b.ToTable("users");
+                });
+
+            modelBuilder.Entity("Tourmate.Platform.Profiles.Domain.Model.Aggregates.Profile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_profiles");
+
+                    b.ToTable("profiles");
                 });
 
             modelBuilder.Entity("Tourmate.Platform.SafetyAndIncidentManagement.Domain.Model.Aggregates.Incident", b =>
@@ -538,6 +563,106 @@ namespace Tourmate.Platform.Migrations
                         .HasConstraintName("f_k_comments_reviews_review_id");
                 });
 
+            modelBuilder.Entity("Tourmate.Platform.Profiles.Domain.Model.Aggregates.Profile", b =>
+                {
+                    b.OwnsOne("Tourmate.Platform.Profiles.Domain.Model.ValueObjects.EmailAddress", "Email", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .HasColumnType("int")
+                                .HasColumnName("id");
+
+                            b1.Property<string>("Address")
+                                .IsRequired()
+                                .HasColumnType("longtext")
+                                .HasColumnName("email_address");
+
+                            b1.HasKey("Id")
+                                .HasName("p_k_profiles");
+
+                            b1.ToTable("profiles");
+
+                            b1.WithOwner()
+                                .HasForeignKey("Id")
+                                .HasConstraintName("f_k_profiles_profiles_id");
+                        });
+
+                    b.OwnsOne("Tourmate.Platform.Profiles.Domain.Model.ValueObjects.PersonName", "Name", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .HasColumnType("int")
+                                .HasColumnName("id");
+
+                            b1.Property<string>("FirstName")
+                                .IsRequired()
+                                .HasColumnType("longtext")
+                                .HasColumnName("first_name");
+
+                            b1.Property<string>("LastName")
+                                .IsRequired()
+                                .HasColumnType("longtext")
+                                .HasColumnName("last_name");
+
+                            b1.HasKey("Id")
+                                .HasName("p_k_profiles");
+
+                            b1.ToTable("profiles");
+
+                            b1.WithOwner()
+                                .HasForeignKey("Id")
+                                .HasConstraintName("f_k_profiles_profiles_id");
+                        });
+
+                    b.OwnsOne("Tourmate.Platform.Profiles.Domain.Model.ValueObjects.StreetAddress", "Address", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .HasColumnType("int")
+                                .HasColumnName("id");
+
+                            b1.Property<string>("City")
+                                .IsRequired()
+                                .HasColumnType("longtext")
+                                .HasColumnName("address_city");
+
+                            b1.Property<string>("Country")
+                                .IsRequired()
+                                .HasColumnType("longtext")
+                                .HasColumnName("address_country");
+
+                            b1.Property<string>("Number")
+                                .IsRequired()
+                                .HasColumnType("longtext")
+                                .HasColumnName("address_number");
+
+                            b1.Property<string>("PostalCode")
+                                .IsRequired()
+                                .HasColumnType("longtext")
+                                .HasColumnName("address_postal_code");
+
+                            b1.Property<string>("Street")
+                                .IsRequired()
+                                .HasColumnType("longtext")
+                                .HasColumnName("address_street");
+
+                            b1.HasKey("Id")
+                                .HasName("p_k_profiles");
+
+                            b1.ToTable("profiles");
+
+                            b1.WithOwner()
+                                .HasForeignKey("Id")
+                                .HasConstraintName("f_k_profiles_profiles_id");
+                        });
+
+                    b.Navigation("Address")
+                        .IsRequired();
+
+                    b.Navigation("Email")
+                        .IsRequired();
+
+                    b.Navigation("Name")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Tourmate.Platform.SafetyAndIncidentManagement.Domain.Model.Aggregates.LocationRecord", b =>
                 {
                     b.HasOne("Tourmate.Platform.SafetyAndIncidentManagement.Domain.Model.Aggregates.Incident", null)
@@ -545,6 +670,26 @@ namespace Tourmate.Platform.Migrations
                         .HasForeignKey("IncidentId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("f_k_location_records_incidents_incident_id");
+                });
+
+            modelBuilder.Entity("Tourmate.Platform.SubscriptionsAndPaymentManagement.Domain.Model.Aggregates.Payment", b =>
+                {
+                    b.HasOne("Tourmate.Platform.SubscriptionsAndPaymentManagement.Domain.Model.Aggregates.Plan", null)
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_subscription_payments_subscription_plans_plan_id");
+                });
+
+            modelBuilder.Entity("Tourmate.Platform.SubscriptionsAndPaymentManagement.Domain.Model.Aggregates.Subscription", b =>
+                {
+                    b.HasOne("Tourmate.Platform.SubscriptionsAndPaymentManagement.Domain.Model.Aggregates.Plan", null)
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_agency_subscriptions_subscription_plans_plan_id");
                 });
 
             modelBuilder.Entity("Tourmate.Platform.TourManagement.Domain.Model.Aggregates.Tour", b =>
@@ -689,26 +834,6 @@ namespace Tourmate.Platform.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("f_k_participants_tour_schedules_tour_schedule_id");
-                });
-
-            modelBuilder.Entity("Tourmate.Platform.SubscriptionsAndPaymentManagement.Domain.Model.Aggregates.Payment", b =>
-                {
-                    b.HasOne("Tourmate.Platform.SubscriptionsAndPaymentManagement.Domain.Model.Aggregates.Plan", null)
-                        .WithMany()
-                        .HasForeignKey("PlanId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("f_k_subscription_payments_subscription_plans_plan_id");
-                });
-
-            modelBuilder.Entity("Tourmate.Platform.SubscriptionsAndPaymentManagement.Domain.Model.Aggregates.Subscription", b =>
-                {
-                    b.HasOne("Tourmate.Platform.SubscriptionsAndPaymentManagement.Domain.Model.Aggregates.Plan", null)
-                        .WithMany()
-                        .HasForeignKey("PlanId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("f_k_agency_subscriptions_subscription_plans_plan_id");
                 });
 
             modelBuilder.Entity("Tourmate.Platform.FeedbackAndTourReviews.Domain.Model.Aggregates.Review", b =>
