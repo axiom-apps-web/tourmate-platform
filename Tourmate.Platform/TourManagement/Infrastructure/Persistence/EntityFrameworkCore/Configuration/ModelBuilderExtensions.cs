@@ -90,7 +90,7 @@ public static class ModelBuilderExtensions
         
         builder.Entity<TourSchedule>().HasMany(s => s.Participants)
             .WithOne()
-            .HasForeignKey("TourScheduleId")
+            .HasForeignKey(p => p.TourScheduleId)
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
         
@@ -100,6 +100,11 @@ public static class ModelBuilderExtensions
                 value => new ParticipantId(value)))
             .IsRequired()
             .ValueGeneratedOnAdd();
+
+        builder.Entity<Participant>().Property(p => p.TourScheduleId)
+            .HasConversion(new StronglyTypedIdConverter<TourScheduleId, int>(id => id.Value,
+                value => new TourScheduleId(value)))
+            .IsRequired();
         
         builder.Entity<Participant>().Property(p => p.UserId)
             .HasConversion(new StronglyTypedIdConverter<UserId, int>(id => id.Value, 
@@ -109,7 +114,7 @@ public static class ModelBuilderExtensions
         builder.Entity<Participant>().Property(p => p.JoinedAt).IsRequired();
 
         builder.Entity<Participant>()
-            .HasIndex("TourScheduleId", nameof(Participant.UserId))
+            .HasIndex(p => new { p.TourScheduleId, p.UserId })
             .IsUnique();
 
     }
