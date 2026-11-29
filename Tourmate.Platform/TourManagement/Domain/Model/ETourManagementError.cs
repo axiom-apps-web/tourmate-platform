@@ -4,6 +4,10 @@ public enum ETourManagementError
 {
     TourNotFound,
     TourScheduleNotFound,
+    ParticipantNotFound,
+    UserNotFound,
+    ParticipantAlreadyExists,
+    InvalidParticipantData,
     DatabaseError,
     InternalServerError
 }
