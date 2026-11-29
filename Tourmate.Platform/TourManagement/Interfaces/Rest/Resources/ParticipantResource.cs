@@ -1,7 +1,8 @@
 namespace Tourmate.Platform.TourManagement.Interfaces.Rest.Resources;
 
 public record ParticipantResource(
-    int ParticipantId,
+    int Id,
+    int TourScheduleId,
     int UserId,
     DateTime JoinedAt
     );

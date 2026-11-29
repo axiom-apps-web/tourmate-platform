@@ -194,6 +194,9 @@ builder.Services.AddScoped<ITourQueryService, TourQueryService>();
 builder.Services.AddScoped<ITourScheduleRepository, TourScheduleRepository>();
 builder.Services.AddScoped<ITourScheduleCommandService, TourScheduleCommandService>();
 builder.Services.AddScoped<ITourScheduleQueryService, TourScheduleQueryService>();
+builder.Services.AddScoped<IParticipantRepository, ParticipantRepository>();
+builder.Services.AddScoped<IParticipantCommandService, ParticipantCommandService>();
+builder.Services.AddScoped<IParticipantQueryService, ParticipantQueryService>();
 
 // TourMonitoring Bounded Context Injection Configuration
 builder.Services.AddScoped<IActiveTourRepository, ActiveTourRepository>();
