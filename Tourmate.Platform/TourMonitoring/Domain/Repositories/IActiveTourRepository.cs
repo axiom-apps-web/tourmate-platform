@@ -6,5 +6,8 @@ namespace Tourmate.Platform.TourMonitoring.Domain.Repositories;
 
 public interface IActiveTourRepository : IBaseRepository<ActiveTour>
 {
- 
+    Task<bool> ExistsByGuideIdAndStartedAtOnUtcDayAsync(
+        GuideId guideId,
+        DateTimeOffset startedAt,
+        CancellationToken cancellationToken = default);
 }

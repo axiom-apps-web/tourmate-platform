@@ -17,6 +17,7 @@ public static class TourMonitoringActionResultAssembler
         {
           
             TourMonitoringError.ActiveTourNotFound => StatusCodes.Status404NotFound,
+            TourMonitoringError.GuideAlreadyHasActiveTourToday => StatusCodes.Status409Conflict,
            
             TourMonitoringError.DatabaseError => StatusCodes.Status500InternalServerError,
             TourMonitoringError.InternalServerError => StatusCodes.Status500InternalServerError,

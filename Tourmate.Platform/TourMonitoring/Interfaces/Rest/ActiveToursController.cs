@@ -63,6 +63,7 @@ public class ActiveToursController(
     [EndpointDescription("Create a active tour")]
     [ProducesResponseType(typeof(ActiveTourResource), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CreateActiveTour([FromBody] CreateActiveTourResource resource,
         CancellationToken cancellationToken)
     {

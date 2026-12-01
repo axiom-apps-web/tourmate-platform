@@ -18,7 +18,18 @@ public class ActiveTourCommandService(
     /// <inheritdoc />
     public async Task<Result<ActiveTour>> Handle(CreateActiveTourCommand command, CancellationToken cancellationToken)
     {
-        var activeTour = new ActiveTour(command);
+        var startedAt = DateTimeOffset.UtcNow;
+        var guideAlreadyHasTourToday = await activeTourRepository.ExistsByGuideIdAndStartedAtOnUtcDayAsync(
+            command.GuideId,
+            startedAt,
+            cancellationToken);
+
+        if (guideAlreadyHasTourToday)
+            return Result<ActiveTour>.Failure(
+                TourMonitoringError.GuideAlreadyHasActiveTourToday,
+                "El guía ya tiene un tour asignado para este día.");
+
+        var activeTour = new ActiveTour(command, startedAt);
         await activeTourRepository.AddAsync(activeTour, cancellationToken);
         await unitOfWork.CompleteAsync(cancellationToken);
         return Result<ActiveTour>.Success(activeTour);
