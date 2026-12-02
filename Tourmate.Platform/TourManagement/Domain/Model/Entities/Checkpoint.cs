@@ -24,4 +24,12 @@ public class Checkpoint
         Order = order;
         Description = description;
     }
+    
+    public void ChangeOrder(int newOrder)
+    {
+        if (newOrder <= 0)
+            throw new ArgumentOutOfRangeException(nameof(newOrder), "Order must be greater than zero.");
+
+        Order = newOrder;
+    }
 }
