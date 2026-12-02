@@ -1,4 +1,3 @@
-using Tourmate.Platform.FeedbackAndTourReviews.Domain.Model.ValueObjects;
 using Tourmate.Platform.Shared.Application.Model;
 using Tourmate.Platform.Shared.Domain.Repositories;
 using Tourmate.Platform.TourManagement.Application.CommandServices;
@@ -6,6 +5,7 @@ using Tourmate.Platform.TourManagement.Domain.Model;
 using Tourmate.Platform.TourManagement.Domain.Model.Aggregates;
 using Tourmate.Platform.TourManagement.Domain.Model.Commands;
 using Tourmate.Platform.TourManagement.Domain.Model.Errors;
+using Tourmate.Platform.TourManagement.Domain.Model.ValueObjects;
 using Tourmate.Platform.TourManagement.Domain.Repositories;
 
 namespace Tourmate.Platform.TourManagement.Application.Internal.CommandServices;
@@ -16,10 +16,18 @@ public class TourCommandService(
 {
     public async Task<Result<Tour>> Handle(CreateTourCommand command, CancellationToken cancellationToken)
     {
-        var tour = new Tour(command);
-        await tourRepository.AddAsync(tour, cancellationToken);
-        await unitOfWork.CompleteAsync(cancellationToken);
-        return Result<Tour>.Success(tour);
+        try
+        {
+            var tour = new Tour(command);
+            await tourRepository.AddAsync(tour, cancellationToken);
+            await unitOfWork.CompleteAsync(cancellationToken);
+            return Result<Tour>.Success(tour);
+            
+        }
+        catch (ArgumentException)
+        {
+            return Result<Tour>.Failure(TourManagementErrors.InvalidTourData, ETourManagementError.InvalidTourData);
+        }
     }
 
     public async Task<Result<Tour>> Handle(TourId tourId, UpdateTourCommand command, CancellationToken cancellationToken)
@@ -27,10 +35,20 @@ public class TourCommandService(
         var tour = await tourRepository.FindByIdAsync(tourId, cancellationToken);
         if (tour is null)
             return Result<Tour>.Failure(TourManagementErrors.TourNotFound, ETourManagementError.TourNotFound);
+
+        try
+        {
+            var details = new TourDetails(command.Title, command.Description, command.Duration,
+                command.DifficultyLevel);
+            var price = new Money(command.Amount, command.Currency);
+
+            tour.ChangeDetails(details, price);
+        }
+        catch (ArgumentException)
+        {
+            return Result<Tour>.Failure(TourManagementErrors.InvalidTourData, ETourManagementError.InvalidTourData);
+        }
         
-        tour.ChangeDetails(command.Title,command.Description,command.Duration,command.DifficultyLevel, command.Amount,command.Currency);
-        
-        tourRepository.Update(tour);
         await unitOfWork.CompleteAsync(cancellationToken);
         return Result<Tour>.Success(tour);
     }

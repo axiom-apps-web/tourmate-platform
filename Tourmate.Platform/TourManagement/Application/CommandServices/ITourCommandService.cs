@@ -1,7 +1,8 @@
-using Tourmate.Platform.FeedbackAndTourReviews.Domain.Model.ValueObjects;
+
 using Tourmate.Platform.Shared.Application.Model;
 using Tourmate.Platform.TourManagement.Domain.Model.Aggregates;
 using Tourmate.Platform.TourManagement.Domain.Model.Commands;
+using Tourmate.Platform.TourManagement.Domain.Model.ValueObjects;
 
 namespace Tourmate.Platform.TourManagement.Application.CommandServices;
 
