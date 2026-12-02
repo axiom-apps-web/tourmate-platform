@@ -60,10 +60,10 @@ public class Payment : AggregateRoot
                 nameof(planId),
                 "Plan ID must be positive.");
 
-        if (amount < 0)
+        if (amount <= 0)
             throw new ArgumentOutOfRangeException(
                 nameof(amount),
-                "Payment amount cannot be negative.");
+                "Payment amount must be greater than zero.");
 
         ArgumentException.ThrowIfNullOrWhiteSpace(currency);
         ArgumentException.ThrowIfNullOrWhiteSpace(status);
