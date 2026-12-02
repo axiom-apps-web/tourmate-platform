@@ -1,7 +1,7 @@
 using Tourmate.Platform.FeedbackAndTourReviews.Domain.Model.ValueObjects;
 using Tourmate.Platform.Shared.Application.Model;
 using Tourmate.Platform.Shared.Domain.Repositories;
-using Tourmate.Platform.TourManagement.Application.CommandService;
+using Tourmate.Platform.TourManagement.Application.CommandServices;
 using Tourmate.Platform.TourManagement.Domain.Model;
 using Tourmate.Platform.TourManagement.Domain.Model.Aggregates;
 using Tourmate.Platform.TourManagement.Domain.Model.Commands;
@@ -26,9 +26,7 @@ public class TourCommandService(
     {
         var tour = await tourRepository.FindByIdAsync(tourId, cancellationToken);
         if (tour is null)
-            return Result<Tour>.Failure(
-                ETourManagementError.TourNotFound,
-                "The specified active tour was not found.");
+            return Result<Tour>.Failure(TourManagementErrors.TourNotFound, ETourManagementError.TourNotFound);
         
         tour.ChangeDetails(command.Title,command.Description,command.Duration,command.DifficultyLevel, command.Amount,command.Currency);
         
@@ -41,9 +39,7 @@ public class TourCommandService(
     {
         var tour = await tourRepository.FindByIdAsync(command.Id, cancellationToken);
         if (tour is null)
-            return Result.Failure(
-                ETourManagementError.TourNotFound,
-                "The specified active tour was not found.");
+            return Result.Failure(TourManagementErrors.TourNotFound, ETourManagementError.TourNotFound);
 
         tourRepository.Remove(tour);
         await unitOfWork.CompleteAsync(cancellationToken);

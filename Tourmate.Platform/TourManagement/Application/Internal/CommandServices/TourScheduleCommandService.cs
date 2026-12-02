@@ -1,6 +1,6 @@
 using Tourmate.Platform.Shared.Application.Model;
 using Tourmate.Platform.Shared.Domain.Repositories;
-using Tourmate.Platform.TourManagement.Application.CommandService;
+using Tourmate.Platform.TourManagement.Application.CommandServices;
 using Tourmate.Platform.TourManagement.Domain.Model.Aggregates;
 using Tourmate.Platform.TourManagement.Domain.Model.Commands;
 using Tourmate.Platform.TourManagement.Domain.Repositories;

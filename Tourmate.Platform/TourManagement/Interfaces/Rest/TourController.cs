@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Tourmate.Platform.Resources.Errors;
 using Tourmate.Platform.Shared.Interfaces.Rest.ProblemDetails;
-using Tourmate.Platform.TourManagement.Application.CommandService;
+using Tourmate.Platform.TourManagement.Application.CommandServices;
 using Tourmate.Platform.TourManagement.Application.QueryService;
 using Tourmate.Platform.TourManagement.Domain.Model.Commands;
 using Tourmate.Platform.TourManagement.Domain.Model.Queries;
