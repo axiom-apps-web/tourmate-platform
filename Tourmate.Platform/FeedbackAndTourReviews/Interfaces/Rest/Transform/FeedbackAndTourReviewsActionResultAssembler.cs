@@ -19,6 +19,9 @@ public static class FeedbackAndTourReviewsActionResultAssembler
             FeedbackAndTourReviewsError.CommentNotFound => StatusCodes.Status404NotFound,
             FeedbackAndTourReviewsError.InvalidRating => StatusCodes.Status400BadRequest,
             FeedbackAndTourReviewsError.InvalidCommentContent => StatusCodes.Status400BadRequest,
+            FeedbackAndTourReviewsError.CommentTooLong => StatusCodes.Status400BadRequest,
+            FeedbackAndTourReviewsError.UserNotFound => StatusCodes.Status404NotFound,
+            FeedbackAndTourReviewsError.ReviewAlreadyExists => StatusCodes.Status409Conflict,
             FeedbackAndTourReviewsError.DatabaseError => StatusCodes.Status500InternalServerError,
             FeedbackAndTourReviewsError.InternalServerError => StatusCodes.Status500InternalServerError,
             _ => StatusCodes.Status400BadRequest // Default
