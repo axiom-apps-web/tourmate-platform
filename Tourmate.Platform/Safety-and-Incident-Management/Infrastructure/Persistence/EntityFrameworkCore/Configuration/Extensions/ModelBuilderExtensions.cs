@@ -10,6 +10,8 @@ public static class ModelBuilderExtensions
         builder.Entity<Incident>().HasKey(i => i.Id);
         builder.Entity<Incident>().Property(i => i.Id).IsRequired().ValueGeneratedOnAdd();
         builder.Entity<Incident>().Property(i => i.Uuid).IsRequired();
+        builder.Entity<Incident>().HasIndex(i => i.Uuid).IsUnique();
+        builder.Entity<Incident>().HasIndex(i => i.ActiveTourId);
         builder.Entity<Incident>().Property(i => i.ActiveTourId).IsRequired();
         builder.Entity<Incident>().Property(i => i.ReportedByUserId).IsRequired();
         builder.Entity<Incident>().Property(i => i.Description).IsRequired();
@@ -40,6 +42,31 @@ public static class ModelBuilderExtensions
             .WithMany()
             .HasForeignKey(l => l.IncidentId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        builder.Entity<SafetyAlert>().HasKey(a => a.Id);
+        builder.Entity<SafetyAlert>().Property(a => a.Id).ValueGeneratedOnAdd();
+        builder.Entity<SafetyAlert>().Property(a => a.Type).IsRequired().HasMaxLength(32);
+        builder.Entity<SafetyAlert>().Property(a => a.Status).IsRequired().HasMaxLength(32);
+        builder.Entity<SafetyAlert>().Property(a => a.Message).IsRequired().HasMaxLength(500);
+        builder.Entity<SafetyAlert>().HasIndex(a => a.ExpeditionId);
+        builder.Entity<SafetyAlert>().HasIndex(a => a.Status);
+
+        builder.Entity<TelemetryRecord>().HasKey(t => t.Id);
+        builder.Entity<TelemetryRecord>().Property(t => t.Id).ValueGeneratedOnAdd();
+        builder.Entity<TelemetryRecord>().Property(t => t.RecordedAt).IsRequired();
+        builder.Entity<TelemetryRecord>().HasIndex(t => t.ExpeditionId);
+
+        builder.Entity<WearableRecord>().HasKey(w => w.Id);
+        builder.Entity<WearableRecord>().Property(w => w.Id).ValueGeneratedOnAdd();
+        builder.Entity<WearableRecord>().Property(w => w.DeviceSerial).IsRequired().HasMaxLength(120);
+        builder.Entity<WearableRecord>().Property(w => w.Status).IsRequired().HasMaxLength(32);
+        builder.Entity<WearableRecord>().HasIndex(w => w.ExpeditionId);
+
+        builder.Entity<LocationRecord>().Property(l => l.UserId).IsRequired(false);
+        builder.Entity<LocationRecord>().Property(l => l.DistanceFromRouteMeters).IsRequired(false);
+        builder.Entity<LocationRecord>().Property(l => l.HeartRate).IsRequired(false);
+        builder.Entity<LocationRecord>().Property(l => l.BloodOxygen).IsRequired(false);
+        builder.Entity<LocationRecord>().Property(l => l.Connectivity).IsRequired(false).HasMaxLength(32);
+        builder.Entity<LocationRecord>().Property(l => l.LastSyncAt).IsRequired(false);
     }
 }
-
