@@ -5,6 +5,7 @@ public enum ETourManagementError
     TourNotFound,
     InvalidTourData,
     TourPublicationFailed,
+    MakeUnavailableTourFailed,
     TourScheduleNotFound,
     DatabaseError,
     InternalServerError
