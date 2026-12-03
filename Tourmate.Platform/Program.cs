@@ -184,10 +184,9 @@ builder.Services.AddScoped<IPaymentQueryService, PaymentQueryService>();
 // SafetyAndIncidentManagement Bounded Context Injection Configuration
 builder.Services.AddScoped<IIncidentRepository, IncidentRepository>();
 builder.Services.AddScoped<ILocationRepository, LocationRepository>();
-builder.Services.AddScoped<IncidentCommandService>();
-builder.Services.AddScoped<IncidentQueryService>();
-builder.Services.AddScoped<LocationCommandService>();
-builder.Services.AddScoped<LocationQueryService>();
+builder.Services.AddScoped<ISafetyAlertRepository, SafetyAlertRepository>();
+builder.Services.AddScoped<ITelemetryRepository, TelemetryRepository>();
+builder.Services.AddScoped<IWearableRepository, WearableRepository>();
 
 // TourManagement Bounded Context Injection Configuration
 builder.Services.AddScoped<ITourRepository, TourRepository>();
