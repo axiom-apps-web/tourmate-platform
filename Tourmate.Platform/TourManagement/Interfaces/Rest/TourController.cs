@@ -101,7 +101,26 @@ public class TourController(
         var command = new MakeUnavailableTourCommand(tourId);
         var result = await tourCommandService.Handle(command, cancellationToken);
 
-        return TourManagementActionsResultAssembler.ToActionResultFromMakeUnavailableTour(
+        return TourManagementActionsResultAssembler.ToActionResultFromMakeUnavailableTourResult(
+            this,
+            result,
+            _errorLocalizer,
+            _problemDetailsFactory,
+            tour => Ok(TourResourceFromEntityAssembler.ToResourceFromEntity(tour)));
+    }
+
+    [HttpPost("{tourId:int}/checkpoints")]
+    [EndpointSummary("Add a checkpoint")]
+    [EndpointDescription("Add a checkpoint to an existing Tour")]
+    [ProducesResponseType(typeof(TourResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> AddCheckpoint(int tourId, AddCheckpointResource resource,
+        CancellationToken cancellationToken)
+    {
+        var command = AddCheckpointCommandFromResourceAssembler.toCommandFromResource(tourId, resource);
+        var result = await tourCommandService.Handle(command, cancellationToken);
+        
+        return TourManagementActionsResultAssembler.ToActionResultFromAddCheckpointResult(
             this,
             result,
             _errorLocalizer,
