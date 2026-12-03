@@ -81,4 +81,22 @@ public class TourCommandService(
             return Result<Tour>.Failure(ETourManagementError.TourPublicationFailed, e.Message);
         }
     }
+
+    public async Task<Result<Tour>> Handle(MakeUnavailableTourCommand command, CancellationToken cancellationToken)
+    {
+        var tour = await tourRepository.FindByIdAsync(command.TourId, cancellationToken);
+        if (tour is null)
+            return Result<Tour>.Failure(TourManagementErrors.TourNotFound, ETourManagementError.TourNotFound);
+
+        try
+        {
+            tour.MakeUnavailable();
+            await unitOfWork.CompleteAsync(cancellationToken);
+            return Result<Tour>.Success(tour);
+        }
+        catch (InvalidOperationException e)
+        {
+            return Result<Tour>.Failure(ETourManagementError.MakeUnavailableTourFailed, e.Message);
+        }
+    }
 }

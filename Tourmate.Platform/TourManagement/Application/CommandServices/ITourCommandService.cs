@@ -16,4 +16,6 @@ public interface ITourCommandService
     
     Task<Result<Tour>> Handle(PublishTourCommand command, CancellationToken cancellationToken);
     
+    Task<Result<Tour>> Handle(MakeUnavailableTourCommand command, CancellationToken cancellationToken);
+    
 }
