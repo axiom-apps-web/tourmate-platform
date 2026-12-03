@@ -30,9 +30,9 @@ public class TourCommandService(
         }
     }
 
-    public async Task<Result<Tour>> Handle(TourId tourId, UpdateTourCommand command, CancellationToken cancellationToken)
+    public async Task<Result<Tour>> Handle(UpdateTourCommand command, CancellationToken cancellationToken)
     {
-        var tour = await tourRepository.FindByIdAsync(tourId, cancellationToken);
+        var tour = await tourRepository.FindByIdAsync(command.TourId, cancellationToken);
         if (tour is null)
             return Result<Tour>.Failure(TourManagementErrors.TourNotFound, ETourManagementError.TourNotFound);
 

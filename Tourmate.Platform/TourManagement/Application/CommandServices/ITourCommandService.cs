@@ -10,7 +10,7 @@ public interface ITourCommandService
 {
     Task<Result<Tour>> Handle(CreateTourCommand command, CancellationToken cancellationToken);
     
-    Task<Result<Tour>> Handle(TourId tourId, UpdateTourCommand command, CancellationToken cancellationToken);
+    Task<Result<Tour>> Handle(UpdateTourCommand command, CancellationToken cancellationToken);
     
     Task<Result> Handle(DeleteTourCommand command, CancellationToken cancellationToken);
     
