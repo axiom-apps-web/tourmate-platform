@@ -14,6 +14,9 @@ public class IncidentCommandService(
         string status, string severity, string resolutionNote, string reporterRole,
         CancellationToken cancellationToken)
     {
+        var existing = await incidentRepository.FindByUuidAsync(uuid, cancellationToken);
+        if (existing != null) return existing;
+
         var incident = new Incident(
             uuid, activeTourId, reportedByUserId, description,
             latitude, longitude, reportedAt, status, severity,
@@ -26,14 +29,15 @@ public class IncidentCommandService(
     }
 
     public async Task<Incident?> HandleUpdateAsync(
-        int id, string description, double latitude, double longitude,
+        int id, int activeTourId, int reportedByUserId, string description, double latitude, double longitude,
         string status, string severity, string resolutionNote, string reporterRole,
-        CancellationToken cancellationToken)
+        DateTimeOffset reportedAt, CancellationToken cancellationToken)
     {
         var incident = await incidentRepository.FindByIdAsync(id, cancellationToken);
         if (incident == null) return null;
 
-        incident.UpdateDetails(description, latitude, longitude, status, severity, resolutionNote, reporterRole);
+        incident.UpdateDetails(activeTourId, reportedByUserId, description, latitude, longitude,
+            status, severity, resolutionNote, reporterRole, reportedAt);
         incidentRepository.Update(incident);
         await unitOfWork.CompleteAsync(cancellationToken);
         return incident;
