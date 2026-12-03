@@ -21,6 +21,7 @@ public static class TourManagementActionsResultAssembler
             ETourManagementError.TourPublicationFailed => StatusCodes.Status409Conflict,
             ETourManagementError.MakeUnavailableTourFailed => StatusCodes.Status409Conflict,
             ETourManagementError.AddCheckpointFailed => StatusCodes.Status409Conflict,
+            ETourManagementError.RemoveCheckpointFailed => StatusCodes.Status404NotFound,
             _ => StatusCodes.Status400BadRequest
         };
     }
@@ -108,6 +109,19 @@ public static class TourManagementActionsResultAssembler
     }
 
     public static IActionResult ToActionResultFromAddCheckpointResult(
+        ControllerBase controller,
+        Result<Tour> result,
+        IStringLocalizer<ErrorMessages> errorLocalizer,
+        ProblemDetailsFactory problemDetailsFactory,
+        Func<Tour, IActionResult> successAction)
+    {
+        if (result.IsSuccess) return successAction(result.Value!);
+        
+        var statusCode = ToStatusCodeFromTourManagementError((ETourManagementError)result.Error!);
+        return problemDetailsFactory.CreateProblemDetails(controller, statusCode, result.Error, result.Message);
+    }
+    
+    public static IActionResult ToActionResultFromRemoveCheckpointResult(
         ControllerBase controller,
         Result<Tour> result,
         IStringLocalizer<ErrorMessages> errorLocalizer,
