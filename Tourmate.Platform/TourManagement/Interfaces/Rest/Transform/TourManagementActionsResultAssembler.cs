@@ -18,6 +18,7 @@ public static class TourManagementActionsResultAssembler
             ETourManagementError.TourScheduleNotFound => StatusCodes.Status404NotFound,
             ETourManagementError.DatabaseError => StatusCodes.Status500InternalServerError,
             ETourManagementError.InternalServerError => StatusCodes.Status500InternalServerError,
+            ETourManagementError.TourPublicationFailed => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status400BadRequest
         };
     }
@@ -73,6 +74,19 @@ public static class TourManagementActionsResultAssembler
         ProblemDetailsFactory problemDetailsFactory)
     {
         if (result.IsSuccess) return controller.NoContent();
+
+        var statusCode = ToStatusCodeFromTourManagementError((ETourManagementError)result.Error!);
+        return problemDetailsFactory.CreateProblemDetails(controller, statusCode, result.Error, result.Message);
+    }
+
+    public static IActionResult ToActionResultFromPublishTourResult(
+        ControllerBase controller,
+        Result<Tour> result,
+        IStringLocalizer<ErrorMessages> errorLocalizer,
+        ProblemDetailsFactory problemDetailsFactory,
+        Func<Tour, IActionResult> successAction)
+    {
+        if (result.IsSuccess) return successAction(result.Value!);
 
         var statusCode = ToStatusCodeFromTourManagementError((ETourManagementError)result.Error!);
         return problemDetailsFactory.CreateProblemDetails(controller, statusCode, result.Error, result.Message);
