@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 using MySql.EntityFrameworkCore.Metadata;
 
@@ -12,6 +12,27 @@ namespace Tourmate.Platform.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            if (migrationBuilder.ActiveProvider == "MySql.EntityFrameworkCore")
+            {
+                migrationBuilder.Sql("""
+                    CREATE TABLE IF NOT EXISTS `profiles` (
+                        `id` int NOT NULL AUTO_INCREMENT,
+                        `first_name` longtext NOT NULL,
+                        `last_name` longtext NOT NULL,
+                        `email_address` longtext NOT NULL,
+                        `address_street` longtext NOT NULL,
+                        `address_number` longtext NOT NULL,
+                        `address_city` longtext NOT NULL,
+                        `address_postal_code` longtext NOT NULL,
+                        `address_country` longtext NOT NULL,
+                        `created_at` datetime NULL,
+                        `updated_at` datetime NULL,
+                        CONSTRAINT `p_k_profiles` PRIMARY KEY (`id`)
+                    ) CHARACTER SET=utf8mb4;
+                    """);
+                return;
+            }
+
             migrationBuilder.CreateTable(
                 name: "profiles",
                 columns: table => new
