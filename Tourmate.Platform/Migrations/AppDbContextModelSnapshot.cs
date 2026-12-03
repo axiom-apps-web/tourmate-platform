@@ -207,11 +207,18 @@ namespace Tourmate.Platform.Migrations
 
                     b.Property<string>("Uuid")
                         .IsRequired()
-                        .HasColumnType("longtext")
+                        .HasColumnType("varchar(255)")
                         .HasColumnName("uuid");
 
                     b.HasKey("Id")
                         .HasName("p_k_incidents");
+
+                    b.HasIndex("ActiveTourId")
+                        .HasDatabaseName("i_x_incidents_active_tour_id");
+
+                    b.HasIndex("Uuid")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_incidents_uuid");
 
                     b.ToTable("incidents");
                 });
@@ -227,9 +234,22 @@ namespace Tourmate.Platform.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("alerts");
 
+                    b.Property<int?>("BloodOxygen")
+                        .HasColumnType("int")
+                        .HasColumnName("blood_oxygen");
+
+                    b.Property<string>("Connectivity")
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("connectivity");
+
                     b.Property<DateTimeOffset?>("CreatedAt")
                         .HasColumnType("datetime")
                         .HasColumnName("created_at");
+
+                    b.Property<double?>("DistanceFromRouteMeters")
+                        .HasColumnType("double")
+                        .HasColumnName("distance_from_route_meters");
 
                     b.Property<string>("ExpectedLatitude")
                         .HasColumnType("longtext")
@@ -243,9 +263,17 @@ namespace Tourmate.Platform.Migrations
                         .HasColumnType("int")
                         .HasColumnName("expedition_id");
 
+                    b.Property<int?>("HeartRate")
+                        .HasColumnType("int")
+                        .HasColumnName("heart_rate");
+
                     b.Property<int?>("IncidentId")
                         .HasColumnType("int")
                         .HasColumnName("incident_id");
+
+                    b.Property<DateTimeOffset?>("LastSyncAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_sync_at");
 
                     b.Property<string>("Latitude")
                         .IsRequired()
@@ -273,6 +301,10 @@ namespace Tourmate.Platform.Migrations
                         .HasColumnType("datetime")
                         .HasColumnName("updated_at");
 
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
                     b.Property<string>("Wearables")
                         .HasColumnType("longtext")
                         .HasColumnName("wearables");
@@ -284,6 +316,175 @@ namespace Tourmate.Platform.Migrations
                         .HasDatabaseName("i_x_location_records_incident_id");
 
                     b.ToTable("location_records");
+                });
+
+            modelBuilder.Entity("Tourmate.Platform.SafetyAndIncidentManagement.Domain.Model.Aggregates.SafetyAlert", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AcknowledgedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("acknowledged_at");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("ExpeditionId")
+                        .HasColumnType("int")
+                        .HasColumnName("expedition_id");
+
+                    b.Property<int?>("IncidentId")
+                        .HasColumnType("int")
+                        .HasColumnName("incident_id");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("message");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_safety_alerts");
+
+                    b.HasIndex("ExpeditionId")
+                        .HasDatabaseName("i_x_safety_alerts_expedition_id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("i_x_safety_alerts_status");
+
+                    b.ToTable("safety_alerts");
+                });
+
+            modelBuilder.Entity("Tourmate.Platform.SafetyAndIncidentManagement.Domain.Model.Aggregates.TelemetryRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("BloodOxygen")
+                        .HasColumnType("int")
+                        .HasColumnName("blood_oxygen");
+
+                    b.Property<string>("Connectivity")
+                        .HasColumnType("longtext")
+                        .HasColumnName("connectivity");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<double?>("DistanceFromRouteMeters")
+                        .HasColumnType("double")
+                        .HasColumnName("distance_from_route_meters");
+
+                    b.Property<int?>("ExpeditionId")
+                        .HasColumnType("int")
+                        .HasColumnName("expedition_id");
+
+                    b.Property<int?>("HeartRate")
+                        .HasColumnType("int")
+                        .HasColumnName("heart_rate");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_telemetry_records");
+
+                    b.HasIndex("ExpeditionId")
+                        .HasDatabaseName("i_x_telemetry_records_expedition_id");
+
+                    b.ToTable("telemetry_records");
+                });
+
+            modelBuilder.Entity("Tourmate.Platform.SafetyAndIncidentManagement.Domain.Model.Aggregates.WearableRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("BatteryLevel")
+                        .HasColumnType("int")
+                        .HasColumnName("battery_level");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DeviceSerial")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("device_serial");
+
+                    b.Property<int?>("ExpeditionId")
+                        .HasColumnType("int")
+                        .HasColumnName("expedition_id");
+
+                    b.Property<DateTimeOffset>("LastSyncedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_synced_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_wearable_records");
+
+                    b.HasIndex("ExpeditionId")
+                        .HasDatabaseName("i_x_wearable_records_expedition_id");
+
+                    b.ToTable("wearable_records");
                 });
 
             modelBuilder.Entity("Tourmate.Platform.SubscriptionsAndPaymentManagement.Domain.Model.Aggregates.Payment", b =>
