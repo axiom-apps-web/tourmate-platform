@@ -112,9 +112,17 @@ public class PlansController(
                 PlanResourceFromEntityAssembler
                     .ToResourceFromEntity(plan));
         }
+        // Handle invalid plan data with HTTP 400 Bad Request.
         catch (ArgumentException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+
+// Business rule: prevent currency changes when payments exist.
+// Return HTTP 409 Conflict.
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
         }
     }
 

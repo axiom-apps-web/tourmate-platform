@@ -29,6 +29,8 @@ using Tourmate.Platform.SubscriptionsAndPaymentManagement.Application.Internal.Q
 using Tourmate.Platform.SubscriptionsAndPaymentManagement.Application.QueryServices;
 using Tourmate.Platform.SubscriptionsAndPaymentManagement.Domain.Repositories;
 using Tourmate.Platform.SubscriptionsAndPaymentManagement.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
+using Tourmate.Platform.SubscriptionsAndPaymentManagement.Infrastructure.Persistence.EntityFrameworkCore.Seeding;
+
 
 using Tourmate.Platform.Resources.Errors;
 using Tourmate.Platform.Resources.Shared;
@@ -229,6 +231,18 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<AppDbContext>();
     context.Database.Migrate();
+
+// Initialize missing TourMate subscription plans.
+    await PlanCatalogSeeder.SeedAsync(context);
+
+// Load sample subscriptions and payments only in Development.
+// These records are for academic demonstrations, not real transactions.
+    if (app.Environment.IsDevelopment())
+    {
+        await BillingDemoSeeder.SeedAsync(context);
+    }
+
+
 }
 
 // Configure the HTTP request pipeline.

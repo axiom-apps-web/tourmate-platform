@@ -38,9 +38,31 @@ public class PlanCommandService(
         var plan = await planRepository.FindByIdAsync(
             command.Id.Value, cancellationToken);
 
+        // Verify that the selected plan exists.
         if (plan is null)
             return null;
 
+        // Validate that the requested currency is not empty.
+        ArgumentException.ThrowIfNullOrWhiteSpace(command.PriceCurrency);
+
+        // Business rule: prevent changing the currency of a plan
+        // when payments are already associated with it.
+        if (!string.Equals(
+                plan.PriceCurrency,
+                command.PriceCurrency.Trim(),
+                StringComparison.OrdinalIgnoreCase))
+        {
+            var payments = await paymentRepository
+                .ListAsNoTrackingAsync(cancellationToken);
+
+            if (payments.Any(p => p.PlanId.Value == plan.Id.Value))
+            {
+                throw new InvalidOperationException(
+                    "Cannot change the currency of a plan with existing payments.");
+            }
+        }
+
+        // Update the plan after validating the business rules.
         plan.UpdateDetails(
             command.Name,
             command.PriceAmount,
