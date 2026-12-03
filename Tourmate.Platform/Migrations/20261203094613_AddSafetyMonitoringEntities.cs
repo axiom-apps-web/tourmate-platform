@@ -12,6 +12,77 @@ namespace Tourmate.Platform.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            if (migrationBuilder.ActiveProvider == "MySql.EntityFrameworkCore")
+            {
+                AddSafetyMonitoringColumns(migrationBuilder);
+
+                migrationBuilder.Sql("""
+                    CREATE TABLE IF NOT EXISTS `safety_alerts` (
+                        `id` int NOT NULL AUTO_INCREMENT,
+                        `expedition_id` int NULL,
+                        `user_id` int NULL,
+                        `incident_id` int NULL,
+                        `type` varchar(32) NOT NULL,
+                        `status` varchar(32) NOT NULL,
+                        `message` varchar(500) NOT NULL,
+                        `acknowledged_at` datetime NULL,
+                        `resolved_at` datetime NULL,
+                        `created_at` datetime NULL,
+                        `updated_at` datetime NULL,
+                        CONSTRAINT `p_k_safety_alerts` PRIMARY KEY (`id`)
+                    ) CHARACTER SET=utf8mb4;
+                    """);
+
+                migrationBuilder.Sql("""
+                    CREATE TABLE IF NOT EXISTS `telemetry_records` (
+                        `id` int NOT NULL AUTO_INCREMENT,
+                        `expedition_id` int NULL,
+                        `user_id` int NULL,
+                        `heart_rate` int NULL,
+                        `blood_oxygen` int NULL,
+                        `connectivity` longtext NULL,
+                        `distance_from_route_meters` double NULL,
+                        `recorded_at` datetime NOT NULL,
+                        `created_at` datetime NULL,
+                        `updated_at` datetime NULL,
+                        CONSTRAINT `p_k_telemetry_records` PRIMARY KEY (`id`)
+                    ) CHARACTER SET=utf8mb4;
+                    """);
+
+                migrationBuilder.Sql("""
+                    CREATE TABLE IF NOT EXISTS `wearable_records` (
+                        `id` int NOT NULL AUTO_INCREMENT,
+                        `expedition_id` int NULL,
+                        `user_id` int NULL,
+                        `device_serial` varchar(120) NOT NULL,
+                        `battery_level` int NULL,
+                        `status` varchar(32) NOT NULL,
+                        `last_synced_at` datetime NOT NULL,
+                        `created_at` datetime NULL,
+                        `updated_at` datetime NULL,
+                        CONSTRAINT `p_k_wearable_records` PRIMARY KEY (`id`)
+                    ) CHARACTER SET=utf8mb4;
+                    """);
+
+                CreateIndexIfNameIsUnused(
+                    migrationBuilder,
+                    "tm_safety_alerts_expedition_index_20261203094613",
+                    "CREATE INDEX `i_x_safety_alerts_expedition_id` ON `safety_alerts` (`expedition_id`)");
+                CreateIndexIfNameIsUnused(
+                    migrationBuilder,
+                    "tm_safety_alerts_status_index_20261203094613",
+                    "CREATE INDEX `i_x_safety_alerts_status` ON `safety_alerts` (`status`)");
+                CreateIndexIfNameIsUnused(
+                    migrationBuilder,
+                    "tm_telemetry_expedition_index_20261203094613",
+                    "CREATE INDEX `i_x_telemetry_records_expedition_id` ON `telemetry_records` (`expedition_id`)");
+                CreateIndexIfNameIsUnused(
+                    migrationBuilder,
+                    "tm_wearable_expedition_index_20261203094613",
+                    "CREATE INDEX `i_x_wearable_records_expedition_id` ON `wearable_records` (`expedition_id`)");
+                return;
+            }
+
             migrationBuilder.AddColumn<int>(
                 name: "blood_oxygen",
                 table: "location_records",
@@ -134,6 +205,58 @@ namespace Tourmate.Platform.Migrations
                 name: "i_x_wearable_records_expedition_id",
                 table: "wearable_records",
                 column: "expedition_id");
+        }
+
+        private static void AddSafetyMonitoringColumns(MigrationBuilder migrationBuilder)
+        {
+            const string procedureName = "tm_add_safety_monitoring_columns_20261203094613";
+
+            migrationBuilder.Sql(
+                $"DROP PROCEDURE IF EXISTS `{procedureName}`;",
+                suppressTransaction: true);
+            migrationBuilder.Sql($$"""
+                CREATE PROCEDURE `{{procedureName}}`()
+                BEGIN
+                    DECLARE CONTINUE HANDLER FOR 1060 BEGIN END;
+                    ALTER TABLE `location_records` ADD `blood_oxygen` int NULL;
+                    ALTER TABLE `location_records` ADD `connectivity` varchar(32) NULL;
+                    ALTER TABLE `location_records` ADD `distance_from_route_meters` double NULL;
+                    ALTER TABLE `location_records` ADD `heart_rate` int NULL;
+                    ALTER TABLE `location_records` ADD `last_sync_at` datetime NULL;
+                    ALTER TABLE `location_records` ADD `user_id` int NULL;
+                END;
+                """,
+                suppressTransaction: true);
+            migrationBuilder.Sql(
+                $"CALL `{procedureName}`();",
+                suppressTransaction: true);
+            migrationBuilder.Sql(
+                $"DROP PROCEDURE `{procedureName}`;",
+                suppressTransaction: true);
+        }
+
+        private static void CreateIndexIfNameIsUnused(
+            MigrationBuilder migrationBuilder,
+            string procedureName,
+            string createIndexSql)
+        {
+            migrationBuilder.Sql(
+                $"DROP PROCEDURE IF EXISTS `{procedureName}`;",
+                suppressTransaction: true);
+            migrationBuilder.Sql($$"""
+                CREATE PROCEDURE `{{procedureName}}`()
+                BEGIN
+                    DECLARE CONTINUE HANDLER FOR 1061 BEGIN END;
+                    {{createIndexSql}};
+                END;
+                """,
+                suppressTransaction: true);
+            migrationBuilder.Sql(
+                $"CALL `{procedureName}`();",
+                suppressTransaction: true);
+            migrationBuilder.Sql(
+                $"DROP PROCEDURE `{procedureName}`;",
+                suppressTransaction: true);
         }
 
         /// <inheritdoc />
