@@ -5,6 +5,7 @@ using Tourmate.Platform.Resources.Errors;
 using Tourmate.Platform.Shared.Interfaces.Rest.ProblemDetails;
 using Tourmate.Platform.TourManagement.Application.CommandServices;
 using Tourmate.Platform.TourManagement.Application.QueryService;
+using Tourmate.Platform.TourManagement.Domain.Model.Aggregates;
 using Tourmate.Platform.TourManagement.Domain.Model.Commands;
 using Tourmate.Platform.TourManagement.Domain.Model.Queries;
 using Tourmate.Platform.TourManagement.Interfaces.Rest.Resources;
@@ -71,6 +72,24 @@ public class TourController(
             createdTour => CreatedAtAction(nameof(GetTourById), new { tourId = createdTour.Id },
                 TourResourceFromEntityAssembler.ToResourceFromEntity(createdTour)));
     }
+
+    [HttpPost("{tourId:int}/publish")]
+    [EndpointSummary("Publish Tour")]
+    [EndpointDescription("Publish a Tour")]
+    [ProducesResponseType(typeof(TourResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> PublishTour(int tourId, CancellationToken cancellationToken)
+    {
+        var command = new PublishTourCommand(tourId);
+        var result = await tourCommandService.Handle(command, cancellationToken);
+
+        return TourManagementActionsResultAssembler.ToActionResultFromPublishTourResult(
+            this,
+            result,
+            _errorLocalizer,
+            _problemDetailsFactory,
+            publishedTour => Ok(TourResourceFromEntityAssembler.ToResourceFromEntity(publishedTour)));
+    }
     
     [HttpPut("{tourId:int}")]
     [EndpointSummary("Update a tour")]
@@ -93,8 +112,8 @@ public class TourController(
     }
     
     [HttpDelete("{tourId:int}")]
-    [EndpointSummary("Delete an active tour")]
-    [EndpointDescription("Delete an active tour")]
+    [EndpointSummary("Delete a tour")]
+    [EndpointDescription("Delete a tour")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteActiveTour(int tourId,
