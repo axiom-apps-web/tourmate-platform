@@ -20,6 +20,7 @@ public static class TourManagementActionsResultAssembler
             ETourManagementError.InternalServerError => StatusCodes.Status500InternalServerError,
             ETourManagementError.TourPublicationFailed => StatusCodes.Status409Conflict,
             ETourManagementError.MakeUnavailableTourFailed => StatusCodes.Status409Conflict,
+            ETourManagementError.AddCheckpointFailed => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status400BadRequest
         };
     }
@@ -93,7 +94,7 @@ public static class TourManagementActionsResultAssembler
         return problemDetailsFactory.CreateProblemDetails(controller, statusCode, result.Error, result.Message);
     }
 
-    public static IActionResult ToActionResultFromMakeUnavailableTour(
+    public static IActionResult ToActionResultFromMakeUnavailableTourResult(
         ControllerBase controller,
         Result<Tour> result,
         IStringLocalizer<ErrorMessages> errorLocalizer,
@@ -102,6 +103,19 @@ public static class TourManagementActionsResultAssembler
     {
         if (result.IsSuccess) return successAction(result.Value!);
 
+        var statusCode = ToStatusCodeFromTourManagementError((ETourManagementError)result.Error!);
+        return problemDetailsFactory.CreateProblemDetails(controller, statusCode, result.Error, result.Message);
+    }
+
+    public static IActionResult ToActionResultFromAddCheckpointResult(
+        ControllerBase controller,
+        Result<Tour> result,
+        IStringLocalizer<ErrorMessages> errorLocalizer,
+        ProblemDetailsFactory problemDetailsFactory,
+        Func<Tour, IActionResult> successAction)
+    {
+        if (result.IsSuccess) return successAction(result.Value!);
+        
         var statusCode = ToStatusCodeFromTourManagementError((ETourManagementError)result.Error!);
         return problemDetailsFactory.CreateProblemDetails(controller, statusCode, result.Error, result.Message);
     }
