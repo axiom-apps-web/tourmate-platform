@@ -4,6 +4,7 @@ using Tourmate.Platform.TourManagement.Application.CommandServices;
 using Tourmate.Platform.TourManagement.Domain.Model;
 using Tourmate.Platform.TourManagement.Domain.Model.Aggregates;
 using Tourmate.Platform.TourManagement.Domain.Model.Commands;
+using Tourmate.Platform.TourManagement.Domain.Model.Entities;
 using Tourmate.Platform.TourManagement.Domain.Model.Errors;
 using Tourmate.Platform.TourManagement.Domain.Model.ValueObjects;
 using Tourmate.Platform.TourManagement.Domain.Repositories;
@@ -97,6 +98,27 @@ public class TourCommandService(
         catch (InvalidOperationException e)
         {
             return Result<Tour>.Failure(ETourManagementError.MakeUnavailableTourFailed, e.Message);
+        }
+    }
+
+    public async Task<Result<Tour>> Handle(AddCheckpointCommand command, CancellationToken cancellationToken)
+    {
+        var tour = await tourRepository.FindByIdAsync(command.TourId, cancellationToken);
+        if (tour is null)
+            return Result<Tour>.Failure(TourManagementErrors.TourNotFound, ETourManagementError.TourNotFound);
+
+        try
+        {
+            var checkpoint = new Checkpoint(command.Name, command.Xaxis, command.Yaxis, command.Order,
+                command.Description);
+
+            tour.AddCheckpoint(checkpoint);
+            await unitOfWork.CompleteAsync(cancellationToken);
+            return Result<Tour>.Success(tour);
+        }
+        catch (InvalidOperationException e)
+        {
+            return Result<Tour>.Failure(ETourManagementError.AddCheckpointFailed, e.Message);
         }
     }
 }
