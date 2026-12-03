@@ -20,4 +20,6 @@ public interface ITourCommandService
     
     Task<Result<Tour>> Handle(AddCheckpointCommand command, CancellationToken cancellationToken);
     
+    Task<Result<Tour>> Handle(RemoveCheckpointCommand command, CancellationToken cancellationToken);
+    
 }

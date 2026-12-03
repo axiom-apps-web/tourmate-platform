@@ -121,4 +121,22 @@ public class TourCommandService(
             return Result<Tour>.Failure(ETourManagementError.AddCheckpointFailed, e.Message);
         }
     }
+
+    public async Task<Result<Tour>> Handle(RemoveCheckpointCommand command, CancellationToken cancellationToken)
+    {
+        var tour = await tourRepository.FindByIdAsync(command.TourId, cancellationToken);
+        if (tour is null)
+            return Result<Tour>.Failure(TourManagementErrors.TourNotFound, ETourManagementError.TourNotFound);
+
+        try
+        {
+            tour.RemoveCheckpoint(command.CheckpointId);
+            await unitOfWork.CompleteAsync(cancellationToken);
+            return Result<Tour>.Success(tour);
+        }
+        catch (InvalidOperationException e)
+        {
+            return Result<Tour>.Failure(ETourManagementError.RemoveCheckpointFailed, e.Message);
+        }
+    }
 }
