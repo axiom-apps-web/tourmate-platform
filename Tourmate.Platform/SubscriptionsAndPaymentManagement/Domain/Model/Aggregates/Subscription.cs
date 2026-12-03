@@ -68,6 +68,14 @@ public class Subscription : AggregateRoot
                 "Subscription status must be PENDING, ACTIVE, SUSPENDED, CANCELLED or EXPIRED.",
                 nameof(status));
         }
+        // Business rule: cancelled and expired subscriptions are final states.
+// A finalized subscription cannot transition to another status.
+        if ((Status is "CANCELLED" or "EXPIRED") &&
+            Status != normalizedStatus)
+        {
+            throw new InvalidOperationException(
+                $"A subscription with status {Status} cannot change to {normalizedStatus}.");
+        }
 
         AgencyId = agencyId;
         PlanId = planId;

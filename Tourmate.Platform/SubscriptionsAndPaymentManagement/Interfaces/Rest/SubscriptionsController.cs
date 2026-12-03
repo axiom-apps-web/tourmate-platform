@@ -116,9 +116,17 @@ public class SubscriptionsController(
                 SubscriptionResourceFromEntityAssembler
                     .ToResourceFromEntity(subscription));
         }
+        // Handle invalid request data with HTTP 400 Bad Request.
         catch (ArgumentException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+
+// Business rule: reject forbidden subscription status transitions.
+// Return HTTP 409 Conflict instead of an internal server error.
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
         }
     }
 
