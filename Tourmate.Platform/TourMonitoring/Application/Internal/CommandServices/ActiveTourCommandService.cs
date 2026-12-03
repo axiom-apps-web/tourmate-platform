@@ -27,7 +27,7 @@ public class ActiveTourCommandService(
         if (guideAlreadyHasTourToday)
             return Result<ActiveTour>.Failure(
                 TourMonitoringError.GuideAlreadyHasActiveTourToday,
-                "El guía ya tiene un tour asignado para este día.");
+                "No se puede crear el tour activo: el guía ya tiene otro tour iniciado el mismo día.");
 
         var activeTour = new ActiveTour(command, startedAt);
         await activeTourRepository.AddAsync(activeTour, cancellationToken);

@@ -60,10 +60,10 @@ public class ActiveToursController(
 
     [HttpPost]
     [EndpointSummary("Create a active tour")]
-    [EndpointDescription("Create a active tour")]
+    [EndpointDescription("Creates an active tour only if the guide has no other tour started on the same UTC day.")]
     [ProducesResponseType(typeof(ActiveTourResource), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status409Conflict, Description = "The guide already has a tour started on the same UTC day.")]
     public async Task<IActionResult> CreateActiveTour([FromBody] CreateActiveTourResource resource,
         CancellationToken cancellationToken)
     {
