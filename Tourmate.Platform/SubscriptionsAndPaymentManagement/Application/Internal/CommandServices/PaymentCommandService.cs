@@ -41,7 +41,13 @@ public class PaymentCommandService(
                 $"Payment currency must match the plan currency ({plan.PriceCurrency}).",
                 nameof(command.Currency));
         }
-
+        // Business rule: the payment amount must match the selected plan price.
+        if (command.Amount != plan.PriceAmount)
+        {
+            throw new ArgumentException(
+                $"Payment amount must match the plan price ({plan.PriceAmount:0.00} {plan.PriceCurrency}).",
+                nameof(command.Amount));
+        }
         var payment = new Payment(
             command.AgencyId,
             command.PlanId,
@@ -92,7 +98,13 @@ public class PaymentCommandService(
                 $"Payment currency must match the plan currency ({plan.PriceCurrency}).",
                 nameof(command.Currency));
         }
-
+        // Business rule: the updated payment amount must match the plan price.
+        if (command.Amount != plan.PriceAmount)
+        {
+            throw new ArgumentException(
+                $"Payment amount must match the plan price ({plan.PriceAmount:0.00} {plan.PriceCurrency}).",
+                nameof(command.Amount));
+        }
         payment.UpdateDetails(
             command.AgencyId,
             command.PlanId,
