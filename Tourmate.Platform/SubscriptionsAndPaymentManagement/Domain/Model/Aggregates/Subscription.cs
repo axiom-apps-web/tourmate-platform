@@ -49,12 +49,25 @@ public class Subscription : AggregateRoot
 
         ArgumentException.ThrowIfNullOrWhiteSpace(status);
 
+        // Normalize the subscription status.
         var normalizedStatus = status.Trim().ToUpperInvariant();
 
-        if (normalizedStatus.Length > 30)
+// Business rule: only supported subscription statuses are allowed.
+        var allowedStatuses = new[]
+        {
+            "PENDING",
+            "ACTIVE",
+            "SUSPENDED",
+            "CANCELLED",
+            "EXPIRED"
+        };
+
+        if (!allowedStatuses.Contains(normalizedStatus))
+        {
             throw new ArgumentException(
-                "Subscription status cannot exceed 30 characters.",
+                "Subscription status must be PENDING, ACTIVE, SUSPENDED, CANCELLED or EXPIRED.",
                 nameof(status));
+        }
 
         AgencyId = agencyId;
         PlanId = planId;
