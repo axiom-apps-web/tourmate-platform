@@ -1,6 +1,4 @@
-﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
-using MySql.EntityFrameworkCore.Metadata;
 
 #nullable disable
 
@@ -12,68 +10,48 @@ namespace Tourmate.Platform.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
-                name: "incidents",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
-                    uuid = table.Column<string>(type: "longtext", nullable: false),
-                    active_tour_id = table.Column<int>(type: "int", nullable: false),
-                    reported_by_user_id = table.Column<int>(type: "int", nullable: false),
-                    description = table.Column<string>(type: "longtext", nullable: false),
-                    latitude = table.Column<double>(type: "double", nullable: false),
-                    longitude = table.Column<double>(type: "double", nullable: false),
-                    reported_at = table.Column<DateTimeOffset>(type: "datetime", nullable: false),
-                    status = table.Column<string>(type: "longtext", nullable: false),
-                    severity = table.Column<string>(type: "longtext", nullable: false),
-                    resolution_note = table.Column<string>(type: "longtext", nullable: true),
-                    reporter_role = table.Column<string>(type: "longtext", nullable: false),
-                    created_at = table.Column<DateTimeOffset>(type: "datetime", nullable: true),
-                    updated_at = table.Column<DateTimeOffset>(type: "datetime", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("p_k_incidents", x => x.id);
-                })
-                .Annotation("MySQL:Charset", "utf8mb4");
+            migrationBuilder.Sql("""
+                CREATE TABLE IF NOT EXISTS `incidents` (
+                    `id` int NOT NULL AUTO_INCREMENT,
+                    `uuid` longtext NOT NULL,
+                    `active_tour_id` int NOT NULL,
+                    `reported_by_user_id` int NOT NULL,
+                    `description` longtext NOT NULL,
+                    `latitude` double NOT NULL,
+                    `longitude` double NOT NULL,
+                    `reported_at` datetime NOT NULL,
+                    `status` longtext NOT NULL,
+                    `severity` longtext NOT NULL,
+                    `resolution_note` longtext NULL,
+                    `reporter_role` longtext NOT NULL,
+                    `created_at` datetime NULL,
+                    `updated_at` datetime NULL,
+                    CONSTRAINT `p_k_incidents` PRIMARY KEY (`id`)
+                ) CHARACTER SET=utf8mb4;
+                """);
 
-            migrationBuilder.CreateTable(
-                name: "location_records",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
-                    incident_id = table.Column<int>(type: "int", nullable: true),
-                    expedition_id = table.Column<int>(type: "int", nullable: false),
-                    tourist_id = table.Column<int>(type: "int", nullable: false),
-                    latitude = table.Column<string>(type: "longtext", nullable: false),
-                    longitude = table.Column<string>(type: "longtext", nullable: false),
-                    recorded_at = table.Column<DateTimeOffset>(type: "datetime", nullable: false),
-                    expected_latitude = table.Column<string>(type: "longtext", nullable: true),
-                    expected_longitude = table.Column<string>(type: "longtext", nullable: true),
-                    alerts = table.Column<string>(type: "longtext", nullable: true),
-                    telemetry = table.Column<string>(type: "longtext", nullable: true),
-                    wearables = table.Column<string>(type: "longtext", nullable: true),
-                    created_at = table.Column<DateTimeOffset>(type: "datetime", nullable: true),
-                    updated_at = table.Column<DateTimeOffset>(type: "datetime", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("p_k_location_records", x => x.id);
-                    table.ForeignKey(
-                        name: "f_k_location_records_incidents_incident_id",
-                        column: x => x.incident_id,
-                        principalTable: "incidents",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.SetNull);
-                })
-                .Annotation("MySQL:Charset", "utf8mb4");
+            migrationBuilder.Sql("""
+                CREATE TABLE IF NOT EXISTS `location_records` (
+                    `id` int NOT NULL AUTO_INCREMENT,
+                    `incident_id` int NULL,
+                    `expedition_id` int NOT NULL,
+                    `tourist_id` int NOT NULL,
+                    `latitude` longtext NOT NULL,
+                    `longitude` longtext NOT NULL,
+                    `recorded_at` datetime NOT NULL,
+                    `expected_latitude` longtext NULL,
+                    `expected_longitude` longtext NULL,
+                    `alerts` longtext NULL,
+                    `telemetry` longtext NULL,
+                    `wearables` longtext NULL,
+                    `created_at` datetime NULL,
+                    `updated_at` datetime NULL,
+                    CONSTRAINT `p_k_location_records` PRIMARY KEY (`id`),
+                    CONSTRAINT `f_k_location_records_incidents_incident_id`
+                        FOREIGN KEY (`incident_id`) REFERENCES `incidents` (`id`) ON DELETE SET NULL
+                ) CHARACTER SET=utf8mb4;
+                """);
 
-            migrationBuilder.CreateIndex(
-                name: "i_x_location_records_incident_id",
-                table: "location_records",
-                column: "incident_id");
         }
 
         /// <inheritdoc />
