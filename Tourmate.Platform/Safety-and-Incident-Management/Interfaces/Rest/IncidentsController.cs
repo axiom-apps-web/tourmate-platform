@@ -1,16 +1,25 @@
 using Microsoft.AspNetCore.Mvc;
 using Tourmate.Platform.SafetyAndIncidentManagement.Application.Internal.CommandServices;
 using Tourmate.Platform.SafetyAndIncidentManagement.Application.Internal.QueryServices;
+using Tourmate.Platform.SafetyAndIncidentManagement.Domain.Repositories;
 using Tourmate.Platform.SafetyAndIncidentManagement.Interfaces.Rest.Resources;
+using Tourmate.Platform.Shared.Domain.Repositories;
 
 namespace Tourmate.Platform.SafetyAndIncidentManagement.Interfaces.Rest;
 
 [ApiController]
 [Route("api/v1/incidents")]
-public class IncidentsController(
-    IncidentCommandService commandService,
-    IncidentQueryService queryService) : ControllerBase
+public class IncidentsController : ControllerBase
 {
+    private readonly IncidentCommandService commandService;
+    private readonly IncidentQueryService queryService;
+
+    public IncidentsController(IIncidentRepository incidentRepository, IUnitOfWork unitOfWork)
+    {
+        commandService = new IncidentCommandService(incidentRepository, unitOfWork);
+        queryService = new IncidentQueryService(incidentRepository);
+    }
+
     [HttpGet]
     public async Task<ActionResult<IEnumerable<IncidentResource>>> GetAllIncidents(
         [FromQuery] int? activeTourId,
