@@ -10,9 +10,9 @@ public class TourQueryService(
     ITourRepository tourRepository,
     IUnitOfWork unitOfWork) : ITourQueryService
 {
-    public async Task<List<Tour>> Handle(GetAllToursQuery query, CancellationToken cancellationToken)
+    public async Task<IEnumerable<Tour>> Handle(GetAllToursQuery query, CancellationToken cancellationToken)
     {
-        return await tourRepository.FindAllAsNoTrackingAsync(cancellationToken);
+        return await tourRepository.ListAsNoTrackingAsync(cancellationToken);
     }
 
     public async Task<Tour?> Handle(GetTourByIdQuery query, CancellationToken cancellationToken)
