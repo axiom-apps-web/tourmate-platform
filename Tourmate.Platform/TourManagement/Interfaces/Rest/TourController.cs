@@ -127,6 +127,24 @@ public class TourController(
             _problemDetailsFactory,
             tour => Ok(TourResourceFromEntityAssembler.ToResourceFromEntity(tour)));
     }
+
+    [HttpDelete("{tourId:int}/checkpoints/{checkpointId:int}")]
+    [EndpointSummary("Remove a checkpoint")]
+    [EndpointDescription("Remove a checkpoint from a tour")]
+    [ProducesResponseType(typeof(TourResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RemoveCheckpoint(int tourId, int checkpointId, CancellationToken cancellationToken)
+    {
+        var command = new RemoveCheckpointCommand(tourId, checkpointId);
+        var result = await tourCommandService.Handle(command, cancellationToken);
+        
+        return TourManagementActionsResultAssembler.ToActionResultFromRemoveCheckpointResult(
+            this,
+            result,
+            _errorLocalizer,
+            _problemDetailsFactory,
+            tour => Ok(TourResourceFromEntityAssembler.ToResourceFromEntity(tour)));
+    }
     
     [HttpPut("{tourId:int}")]
     [EndpointSummary("Update a tour")]
