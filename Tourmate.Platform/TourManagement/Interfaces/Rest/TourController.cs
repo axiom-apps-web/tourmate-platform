@@ -90,6 +90,24 @@ public class TourController(
             _problemDetailsFactory,
             publishedTour => Ok(TourResourceFromEntityAssembler.ToResourceFromEntity(publishedTour)));
     }
+
+    [HttpPost("{tourId:int}/make-unavailable")]
+    [EndpointSummary("Make a Tour unavailable")]
+    [EndpointDescription("Make an existing Tour unavailable")]
+    [ProducesResponseType(typeof(TourResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> MakeUnavailableTour(int tourId, CancellationToken cancellationToken)
+    {
+        var command = new MakeUnavailableTourCommand(tourId);
+        var result = await tourCommandService.Handle(command, cancellationToken);
+
+        return TourManagementActionsResultAssembler.ToActionResultFromMakeUnavailableTour(
+            this,
+            result,
+            _errorLocalizer,
+            _problemDetailsFactory,
+            tour => Ok(TourResourceFromEntityAssembler.ToResourceFromEntity(tour)));
+    }
     
     [HttpPut("{tourId:int}")]
     [EndpointSummary("Update a tour")]
