@@ -81,8 +81,8 @@ public class TourController(
         UpdateTourResource resource,
         CancellationToken cancellationToken)
     {
-        var command = UpdateTourCommandFromResourceAssembler.ToCommandFromResource(resource);
-        var result = await tourCommandService.Handle(tourId, command, cancellationToken);
+        var command = UpdateTourCommandFromResourceAssembler.ToCommandFromResource(tourId, resource);
+        var result = await tourCommandService.Handle(command, cancellationToken);
 
         return TourManagementActionsResultAssembler.ToActionResultFromUpdateTourResult(
             this,
