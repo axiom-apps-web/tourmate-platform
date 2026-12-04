@@ -18,7 +18,7 @@ namespace Tourmate.Platform.TourManagement.Interfaces.Rest;
 [Route("api/v1/[controller]")]
 [Produces(MediaTypeNames.Application.Json)]
 [Tags("Available Tour schedule endpoints")]
-public class TourScheduleController(
+public class TourSchedulesController(
     ITourScheduleCommandService tourScheduleCommandService,
     ITourScheduleQueryService tourScheduleQueryService,
     IStringLocalizer<ErrorMessages> errorLocalizer,
