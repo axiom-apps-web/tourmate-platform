@@ -19,6 +19,9 @@ public static class TourResourceFromEntityAssembler
             entity.Id,
             entity.AgencyId,
             entity.Details.Title,
+            entity.Details.Description,
+            entity.Details.Duration,
+            entity.Details.DifficultyLevel.ToString(),
             entity.Status.ToString(),
             checkpoints
         );
