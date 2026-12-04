@@ -53,7 +53,9 @@ public class ProfilesController(
     [EndpointDescription("Create a new profile.")]
     [ProducesResponseType(typeof(ProfileResource), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreateProfile(CreateProfileResource resource, CancellationToken cancellationToken)
+    public async Task<IActionResult> CreateProfile(
+        [FromBody] CreateProfileResource resource,
+        CancellationToken cancellationToken)
     {
         var createProfileCommand = CreateProfileCommandFromResourceAssembler.ToCommandFromResource(resource);
         var result = await profileCommandService.Handle(createProfileCommand, cancellationToken);

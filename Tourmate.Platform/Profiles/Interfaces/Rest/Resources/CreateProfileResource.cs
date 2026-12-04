@@ -1,4 +1,4 @@
-using Tourmate.Platform.Profiles.Domain.Model.ValueObjects;
+using System.ComponentModel.DataAnnotations;
 
 namespace Tourmate.Platform.Profiles.Interfaces.Rest.Resources;
 
@@ -30,7 +30,7 @@ namespace Tourmate.Platform.Profiles.Interfaces.Rest.Resources;
 ///     The country of the profile
 /// </param>
 public record CreateProfileResource(
-    UserId UserId,
+    [param: Range(1, int.MaxValue)] int UserId,
     string FirstName,
     string LastName,
     string Email,
