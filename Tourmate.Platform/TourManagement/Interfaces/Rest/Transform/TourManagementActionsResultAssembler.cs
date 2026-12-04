@@ -26,6 +26,18 @@ public static class TourManagementActionsResultAssembler
         };
     }
 
+    public static IActionResult ToActionResultFromResult<T>(
+        ControllerBase controller,
+        Result<T> result,
+        ProblemDetailsFactory problemDetailsFactory,
+        Func<T, IActionResult> successAction)
+    {
+        if (result.IsSuccess) return successAction(result.Value!);
+
+        var statusCode = ToStatusCodeFromTourManagementError((ETourManagementError)result.Error!);
+        return problemDetailsFactory.CreateProblemDetails(controller, statusCode, result.Error, result.Message);
+    }
+
     public static IActionResult ToActionResultFromCreateTourResult(
         ControllerBase controller,
         Result<Tour> result,
@@ -57,6 +69,24 @@ public static class TourManagementActionsResultAssembler
         return successAction(tour);
     }
     
+    public static IActionResult ToActionResultFromGetTourScheduleByIdResult(
+        ControllerBase controller,
+        TourSchedule? tourSchedule,
+        IStringLocalizer<ErrorMessages> errorLocalizer,
+        ProblemDetailsFactory problemDetailsFactory,
+        Func<TourSchedule, IActionResult> successAction)
+    {
+        if (tourSchedule is null)
+        {
+            return problemDetailsFactory.CreateProblemDetails(
+                controller,
+                ToStatusCodeFromTourManagementError(ETourManagementError.TourScheduleNotFound),
+                ETourManagementError.TourScheduleNotFound,
+                errorLocalizer[nameof(ETourManagementError.TourScheduleNotFound)]);
+        }
+        return successAction(tourSchedule);
+    }
+    
     public static IActionResult ToActionResultFromUpdateTourResult(
         ControllerBase controller,
         Result<Tour> result,
@@ -71,6 +101,18 @@ public static class TourManagementActionsResultAssembler
     }
     
     public static IActionResult ToActionResultFromDeleteTourResult(
+        ControllerBase controller,
+        Result result,
+        IStringLocalizer<ErrorMessages> errorLocalizer,
+        ProblemDetailsFactory problemDetailsFactory)
+    {
+        if (result.IsSuccess) return controller.NoContent();
+
+        var statusCode = ToStatusCodeFromTourManagementError((ETourManagementError)result.Error!);
+        return problemDetailsFactory.CreateProblemDetails(controller, statusCode, result.Error, result.Message);
+    }
+    
+    public static IActionResult ToActionResultFromDeleteTourScheduleResult(
         ControllerBase controller,
         Result result,
         IStringLocalizer<ErrorMessages> errorLocalizer,
