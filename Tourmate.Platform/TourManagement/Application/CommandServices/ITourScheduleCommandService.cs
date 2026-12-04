@@ -13,4 +13,6 @@ public interface ITourScheduleCommandService
     Task<Result> Handle(DeleteTourScheduleCommand command, CancellationToken cancellationToken);
 
     Task<Result<TourSchedule>> Handle(UpdateTourScheduleCommand command, CancellationToken cancellationToken);
+    
+    Task<Result<TourSchedule>> Handle(CloseTourScheduleCommand command, CancellationToken cancellationToken);
 }

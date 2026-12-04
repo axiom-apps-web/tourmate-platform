@@ -63,13 +63,32 @@ public class TourScheduleCommandService(
 
         try
         {
-            tourSchedule.changeDetails(new DepartureDateTime(command.DepartureDateTime), command.MaxCapacity);
+            tourSchedule.ChangeDetails(new DepartureDateTime(command.DepartureDateTime), command.MaxCapacity);
             await unitOfWork.CompleteAsync(cancellationToken);
             return Result<TourSchedule>.Success(tourSchedule);
         }
         catch (ArgumentException e)
         {
             return Result<TourSchedule>.Failure(ETourManagementError.InvalidTourScheduleData, e.Message);
+        }
+    }
+
+    public async Task<Result<TourSchedule>> Handle(CloseTourScheduleCommand command, CancellationToken cancellationToken)
+    {
+        var tourSchedule = await tourScheduleRepository.FindByIdAsync(command.TourScheduleId, cancellationToken);
+        if (tourSchedule is null)
+            return Result<TourSchedule>.Failure(TourManagementErrors.TourScheduleNotFound,
+                ETourManagementError.TourScheduleNotFound);
+
+        try
+        {
+            tourSchedule.Close();
+            await unitOfWork.CompleteAsync();
+            return Result<TourSchedule>.Success(tourSchedule);
+        }
+        catch (InvalidOperationException e)
+        {
+            return Result<TourSchedule>.Failure(ETourManagementError.CloseTourScheduleFailed, e.Message);
         }
     }
 }
