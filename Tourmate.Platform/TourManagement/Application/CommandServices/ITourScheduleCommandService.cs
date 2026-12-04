@@ -7,4 +7,10 @@ namespace Tourmate.Platform.TourManagement.Application.CommandServices;
 public interface ITourScheduleCommandService
 {
     Task<Result<TourSchedule>> Handle(CreateTourScheduleCommand command, CancellationToken cancellationToken);
+    
+    Task<Result<TourSchedule>> Handle(OpenTourScheduleCommand command, CancellationToken cancellationToken);
+    
+    Task<Result> Handle(DeleteTourScheduleCommand command, CancellationToken cancellationToken);
+
+    Task<Result<TourSchedule>> Handle(UpdateTourScheduleCommand command, CancellationToken cancellationToken);
 }
