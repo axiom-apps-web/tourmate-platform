@@ -4,5 +4,5 @@ public record ParticipantResource(
     int Id,
     int TourScheduleId,
     int UserId,
-    DateTime JoinedAt
+    DateTimeOffset JoinedAt
     );

@@ -6,6 +6,5 @@ namespace Tourmate.Platform.TourManagement.Domain.Repositories;
 
 public interface ITourScheduleRepository : IBaseRepository<TourSchedule>
 {
-    Task<TourSchedule?> FindByIdAsNoTrackingAsync(TourScheduleId id, CancellationToken cancellationToken);
-    Task<List<TourSchedule>> FindAllAsNoTrackingAsync(CancellationToken cancellationToken);
+    Task DeleteAllByTourIdAsync(TourId tourId, CancellationToken cancellationToken);
 }

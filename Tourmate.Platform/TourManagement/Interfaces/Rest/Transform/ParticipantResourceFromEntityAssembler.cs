@@ -22,9 +22,9 @@ public static class ParticipantResourceFromEntityAssembler
                 "Participant entity cannot be null when converting to resource.");
 
         return new ParticipantResource(
-            entity.Id.Value,
-            entity.TourScheduleId.Value,
-            entity.UserId.Value,
+            entity.Id,
+            entity.TourScheduleId,
+            entity.UserId,
             entity.JoinedAt.UtcDateTime);
     }
 }

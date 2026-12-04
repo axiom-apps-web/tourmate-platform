@@ -5,7 +5,7 @@ namespace Tourmate.Platform.TourManagement.Application.QueryService;
 
 public interface ITourScheduleQueryService
 {
-    Task<List<TourSchedule>> Handle(GetAllTourSchedulesQuery query, CancellationToken cancellationToken);
+    Task<IEnumerable<TourSchedule>> Handle(GetAllTourSchedulesQuery query, CancellationToken cancellationToken);
     
     Task<TourSchedule?> Handle(GetTourScheduleByIdQuery query, CancellationToken cancellationToken);
 }

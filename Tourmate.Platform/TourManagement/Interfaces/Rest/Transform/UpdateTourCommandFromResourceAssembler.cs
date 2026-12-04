@@ -6,7 +6,7 @@ namespace Tourmate.Platform.TourManagement.Interfaces.Rest.Transform;
 
 public static class UpdateTourCommandFromResourceAssembler
 {
-    public static UpdateTourCommand ToCommandFromResource(UpdateTourResource resource)
+    public static UpdateTourCommand ToCommandFromResource(int tourId, UpdateTourResource resource)
     {
         if (resource == null)
         {
@@ -14,6 +14,7 @@ public static class UpdateTourCommandFromResourceAssembler
         }
 
         return new UpdateTourCommand(
+            new TourId(tourId),
             resource.Title,
             resource.Description,
             resource.Duration,

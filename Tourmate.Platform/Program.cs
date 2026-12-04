@@ -48,6 +48,7 @@ using Cortex.Mediator.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Scalar.AspNetCore;
+using Tourmate.Platform.TourManagement.Application.CommandServices;
 using Tourmate.Platform.Profiles.Application.CommandServices;
 using Tourmate.Platform.Profiles.Application.Internal.CommandServices;
 using Tourmate.Platform.Profiles.Application.Internal.QueryServices;
