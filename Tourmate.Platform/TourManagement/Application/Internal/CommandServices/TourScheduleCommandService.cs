@@ -15,11 +15,16 @@ namespace Tourmate.Platform.TourManagement.Application.Internal.CommandServices;
 
 public class TourScheduleCommandService(
     ITourScheduleRepository tourScheduleRepository,
+    ITourRepository tourRepository,
     IUnitOfWork unitOfWork,
     IMediator mediator) : ITourScheduleCommandService
 {
     public async Task<Result<TourSchedule>> Handle(CreateTourScheduleCommand command, CancellationToken cancellationToken)
     {
+        var tour = await tourRepository.FindByIdAsNoTrackingAsync(command.TourId, cancellationToken);
+        if(tour is null)
+            return Result<TourSchedule>.Failure(TourManagementErrors.TourNotFound, ETourManagementError.TourNotFound);
+        
         var tourSchedule = new TourSchedule(command);
         await tourScheduleRepository.AddAsync(tourSchedule);
         await unitOfWork.CompleteAsync(cancellationToken);
