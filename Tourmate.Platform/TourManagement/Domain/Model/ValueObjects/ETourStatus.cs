@@ -4,5 +4,8 @@ public enum ETourStatus
 {
     Draft,
     Published,
-    Unavailable
+    Unavailable,
+    ACTIVE,
+    INACTIVE
+    
 }
