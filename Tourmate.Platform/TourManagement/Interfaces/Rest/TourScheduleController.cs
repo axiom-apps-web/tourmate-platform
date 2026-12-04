@@ -77,6 +77,23 @@ public class TourScheduleController(
                 TourScheduleResourceFromEntityAssembler.ToResourceFromEntity(createdTourSchedule)));
     }
     
+    [HttpPost("{tourScheduleId:int}")]
+    [EndpointSummary("Open Tour Schedule")]
+    [EndpointDescription("Open a Tour Schedule")]
+    [ProducesResponseType(typeof(TourResource), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> OpenTourSchedule(int tourScheduleId, CancellationToken cancellationToken)
+    {
+        var command = new OpenTourScheduleCommand(tourScheduleId);
+        var result = await tourScheduleCommandService.Handle(command, cancellationToken);
+
+        return TourManagementActionsResultAssembler.ToActionResultFromResult<TourSchedule>(
+            this,
+            result,
+            _problemDetailsFactory,
+            tourSchedule => Ok(TourScheduleResourceFromEntityAssembler.ToResourceFromEntity(tourSchedule)));
+    }
+    
     [HttpPut("{tourScheduleId:int}")]
     [EndpointSummary("Update a tour schedule")]
     [EndpointDescription("Update a tour schedule")]

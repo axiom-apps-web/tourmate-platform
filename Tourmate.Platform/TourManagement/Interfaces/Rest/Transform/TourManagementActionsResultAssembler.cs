@@ -15,6 +15,7 @@ public static class TourManagementActionsResultAssembler
         return error switch
         {
             ETourManagementError.TourNotFound => StatusCodes.Status404NotFound,
+            ETourManagementError.InvalidTourData => StatusCodes.Status422UnprocessableEntity,
             ETourManagementError.TourScheduleNotFound => StatusCodes.Status404NotFound,
             ETourManagementError.DatabaseError => StatusCodes.Status500InternalServerError,
             ETourManagementError.InternalServerError => StatusCodes.Status500InternalServerError,
@@ -22,6 +23,8 @@ public static class TourManagementActionsResultAssembler
             ETourManagementError.MakeUnavailableTourFailed => StatusCodes.Status409Conflict,
             ETourManagementError.AddCheckpointFailed => StatusCodes.Status409Conflict,
             ETourManagementError.RemoveCheckpointFailed => StatusCodes.Status404NotFound,
+            ETourManagementError.OpenTourScheduleFailed => StatusCodes.Status409Conflict,
+            ETourManagementError.InvalidTourScheduleData => StatusCodes.Status422UnprocessableEntity,
             _ => StatusCodes.Status400BadRequest
         };
     }
