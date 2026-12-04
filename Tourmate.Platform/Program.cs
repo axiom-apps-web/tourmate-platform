@@ -148,6 +148,9 @@ builder.Services.AddScoped<DispatchDomainEventsInterceptor>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserCommandService, UserCommandService>();
 builder.Services.AddScoped<IUserQueryService, UserQueryService>();
+builder.Services.AddScoped<ITourGuideRepository, TourGuideRepository>();
+builder.Services.AddScoped<ITourGuideCommandService, TourGuideCommandService>();
+builder.Services.AddScoped<ITourGuideQueryService, TourGuideQueryService>();
 // TokenSettings Configuration
 
 builder.Services.Configure<TokenSettings>(builder.Configuration.GetSection("TokenSettings"));

@@ -86,6 +86,42 @@ namespace Tourmate.Platform.Migrations
                     b.ToTable("comments");
                 });
 
+            modelBuilder.Entity("Tourmate.Platform.Iam.Domain.Model.Aggregates.TourGuide", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AgencyId")
+                        .HasColumnType("int")
+                        .HasColumnName("agency_id");
+
+                    b.Property<string>("Languages")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("languages");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varchar(32)")
+                        .HasColumnName("phone_number");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_tour_guides");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_tour_guides_user_id");
+
+                    b.ToTable("tour_guides");
+                });
+
             modelBuilder.Entity("Tourmate.Platform.Iam.Domain.Model.Aggregates.User", b =>
                 {
                     b.Property<int>("Id")
@@ -766,6 +802,16 @@ namespace Tourmate.Platform.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("f_k_comments_reviews_review_id");
+                });
+
+            modelBuilder.Entity("Tourmate.Platform.Iam.Domain.Model.Aggregates.TourGuide", b =>
+                {
+                    b.HasOne("Tourmate.Platform.Iam.Domain.Model.Aggregates.User", null)
+                        .WithOne()
+                        .HasForeignKey("Tourmate.Platform.Iam.Domain.Model.Aggregates.TourGuide", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_tour_guides__user_user_id");
                 });
 
             modelBuilder.Entity("Tourmate.Platform.Profiles.Domain.Model.Aggregates.Profile", b =>
