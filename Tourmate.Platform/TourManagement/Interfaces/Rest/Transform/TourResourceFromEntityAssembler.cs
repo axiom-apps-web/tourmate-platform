@@ -23,6 +23,8 @@ public static class TourResourceFromEntityAssembler
             entity.Details.Duration,
             entity.Details.DifficultyLevel.ToString(),
             entity.Status.ToString(),
+            entity.Price.Amount,
+            entity.Price.Currency,
             checkpoints
         );
     }
