@@ -5,7 +5,7 @@ namespace Tourmate.Platform.TourManagement.Interfaces.Rest.Transform;
 
 public static class AddCheckpointCommandFromResourceAssembler
 {
-    public static AddCheckpointCommand toCommandFromResource(int tourId,AddCheckpointResource resource)
+    public static AddCheckpointCommand ToCommandFromResource(int tourId,AddCheckpointResource resource)
     {
         return new AddCheckpointCommand(
             tourId,
