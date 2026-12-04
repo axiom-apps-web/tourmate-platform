@@ -11,7 +11,7 @@ using Tourmate.Platform.Shared.Infrastructure.Persistence.EntityFrameworkCore.Co
 namespace Tourmate.Platform.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261204052143_Initial")]
+    [Migration("20261204193701_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
