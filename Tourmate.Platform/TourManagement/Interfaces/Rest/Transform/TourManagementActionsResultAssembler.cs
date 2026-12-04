@@ -26,6 +26,7 @@ public static class TourManagementActionsResultAssembler
             ETourManagementError.OpenTourScheduleFailed => StatusCodes.Status409Conflict,
             ETourManagementError.InvalidTourScheduleData => StatusCodes.Status422UnprocessableEntity,
             ETourManagementError.CloseTourScheduleFailed => StatusCodes.Status409Conflict,
+            ETourManagementError.AddParticipantFailed => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status400BadRequest
         };
     }

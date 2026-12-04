@@ -62,7 +62,7 @@ public class TourScheduleController(
     [HttpPost]
     [EndpointSummary("Create Tour Schedule")]
     [EndpointDescription("Create a new Tour Schedule")]
-    [ProducesResponseType(typeof(TourResource), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(TourScheduleResource), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateTourSchedule(CreateTourScheduleResource resource, CancellationToken cancellationToken)
     {
@@ -80,7 +80,7 @@ public class TourScheduleController(
     [HttpPost("{tourScheduleId:int}/open")]
     [EndpointSummary("Open Tour Schedule")]
     [EndpointDescription("Open a Tour Schedule")]
-    [ProducesResponseType(typeof(TourResource), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(TourScheduleResource), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> OpenTourSchedule(int tourScheduleId, CancellationToken cancellationToken)
     {
@@ -135,11 +135,28 @@ public class TourScheduleController(
     [HttpPost("{tourScheduleId:int}/close")]
     [EndpointSummary("Close Tour Schedule")]
     [EndpointDescription("Close a Tour Schedule")]
-    [ProducesResponseType(typeof(TourResource), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(TourScheduleResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CloseTourSchedule(int tourScheduleId, CancellationToken cancellationToken)
     {
         var command = new CloseTourScheduleCommand(tourScheduleId);
+        var result = await tourScheduleCommandService.Handle(command, cancellationToken);
+
+        return TourManagementActionsResultAssembler.ToActionResultFromResult<TourSchedule>(
+            this,
+            result,
+            _problemDetailsFactory,
+            tourSchedule => Ok(TourScheduleResourceFromEntityAssembler.ToResourceFromEntity(tourSchedule)));
+    }
+    
+    [HttpPost("{tourScheduleId:int}/participants")]
+    [EndpointSummary("Add a Participant")]
+    [EndpointDescription("Add a new Participant")]
+    [ProducesResponseType(typeof(TourScheduleResource), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> AddParticipant(int tourScheduleId, AddParticipantResource resource, CancellationToken cancellationToken)
+    {
+        var command = AddParticipantCommandFromResourceAssembler.ToCommandFromResource(tourScheduleId, resource);
         var result = await tourScheduleCommandService.Handle(command, cancellationToken);
 
         return TourManagementActionsResultAssembler.ToActionResultFromResult<TourSchedule>(
