@@ -68,6 +68,8 @@ public class TourCommandService(
 
         tourRepository.Remove(tour);
         await unitOfWork.CompleteAsync(cancellationToken);
+
+        await mediator.PublishAsync(new TourDeletedEvent(tour.Id));
         return Result.Success();
     }
 
