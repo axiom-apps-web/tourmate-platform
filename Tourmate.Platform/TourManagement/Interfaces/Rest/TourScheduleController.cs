@@ -165,4 +165,21 @@ public class TourScheduleController(
             _problemDetailsFactory,
             tourSchedule => Ok(TourScheduleResourceFromEntityAssembler.ToResourceFromEntity(tourSchedule)));
     }
+    
+    [HttpDelete("{tourScheduleId:int}/participants/{participantId:int}")]
+    [EndpointSummary("Remove a Participant")]
+    [EndpointDescription("Remove a Participant")]
+    [ProducesResponseType(typeof(TourScheduleResource), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RemoveParticipant(int tourScheduleId, int participantId, CancellationToken cancellationToken)
+    {
+        var command = new RemoveParticipantCommand(tourScheduleId, participantId);
+        var result = await tourScheduleCommandService.Handle(command, cancellationToken);
+
+        return TourManagementActionsResultAssembler.ToActionResultFromResult<TourSchedule>(
+            this,
+            result,
+            _problemDetailsFactory,
+            tourSchedule => Ok(TourScheduleResourceFromEntityAssembler.ToResourceFromEntity(tourSchedule)));
+    }
 }
