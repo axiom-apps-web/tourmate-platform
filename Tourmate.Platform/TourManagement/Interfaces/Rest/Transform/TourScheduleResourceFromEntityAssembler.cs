@@ -13,6 +13,7 @@ public static class TourScheduleResourceFromEntityAssembler
         return new TourScheduleResource(
             entity.Id,
             entity.TourId,
+            entity.Status.ToString(),
             entity.DepartureDateTime.Value,
             entity.MaxCapacity,
             participants);
