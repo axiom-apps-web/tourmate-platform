@@ -39,7 +39,7 @@ public partial class TourSchedule : AggregateRoot
     {
     }
 
-    public void changeDetails(DepartureDateTime departureDateTime, int maxCapacity)
+    public void ChangeDetails(DepartureDateTime departureDateTime, int maxCapacity)
     {
         if (maxCapacity <= 0)
         {

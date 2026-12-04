@@ -11,6 +11,7 @@ public enum ETourManagementError
     TourScheduleNotFound,
     OpenTourScheduleFailed,
     InvalidTourScheduleData,
+    CloseTourScheduleFailed,
     DatabaseError,
     InternalServerError
 }
