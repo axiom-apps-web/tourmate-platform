@@ -117,7 +117,7 @@ public class TourController(
     public async Task<IActionResult> AddCheckpoint(int tourId, AddCheckpointResource resource,
         CancellationToken cancellationToken)
     {
-        var command = AddCheckpointCommandFromResourceAssembler.toCommandFromResource(tourId, resource);
+        var command = AddCheckpointCommandFromResourceAssembler.ToCommandFromResource(tourId, resource);
         var result = await tourCommandService.Handle(command, cancellationToken);
         
         return TourManagementActionsResultAssembler.ToActionResultFromAddCheckpointResult(
