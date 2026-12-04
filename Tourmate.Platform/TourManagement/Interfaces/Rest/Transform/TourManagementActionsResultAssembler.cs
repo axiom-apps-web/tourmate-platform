@@ -25,6 +25,7 @@ public static class TourManagementActionsResultAssembler
             ETourManagementError.RemoveCheckpointFailed => StatusCodes.Status404NotFound,
             ETourManagementError.OpenTourScheduleFailed => StatusCodes.Status409Conflict,
             ETourManagementError.InvalidTourScheduleData => StatusCodes.Status422UnprocessableEntity,
+            ETourManagementError.CloseTourScheduleFailed => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status400BadRequest
         };
     }
