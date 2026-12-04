@@ -1,10 +1,10 @@
 using Tourmate.Platform.Shared.Application.Model;
 using Tourmate.Platform.Shared.Domain.Repositories;
 using Tourmate.Platform.TourManagement.Application.CommandServices;
-using Tourmate.Platform.TourManagement.Application.Internal.QueryServices;
 using Tourmate.Platform.TourManagement.Domain.Model;
 using Tourmate.Platform.TourManagement.Domain.Model.Aggregates;
 using Tourmate.Platform.TourManagement.Domain.Model.Commands;
+using Tourmate.Platform.TourManagement.Domain.Model.Entities;
 using Tourmate.Platform.TourManagement.Domain.Model.Errors;
 using Tourmate.Platform.TourManagement.Domain.Model.ValueObjects;
 using Tourmate.Platform.TourManagement.Domain.Repositories;
@@ -89,6 +89,26 @@ public class TourScheduleCommandService(
         catch (InvalidOperationException e)
         {
             return Result<TourSchedule>.Failure(ETourManagementError.CloseTourScheduleFailed, e.Message);
+        }
+    }
+
+    public async Task<Result<TourSchedule>> Handle(AddParticipantCommand command, CancellationToken cancellationToken)
+    {
+        var tourSchedule = await tourScheduleRepository.FindByIdAsync(command.TourScheduleId, cancellationToken);
+        if (tourSchedule is null)
+            return Result<TourSchedule>.Failure(TourManagementErrors.TourScheduleNotFound,
+                ETourManagementError.TourScheduleNotFound);
+
+        try
+        {
+            var participant = new Participant(command.UserId);
+            tourSchedule.AddParticipant(participant);
+            await unitOfWork.CompleteAsync();
+            return Result<TourSchedule>.Success(tourSchedule);
+        }
+        catch (InvalidOperationException e)
+        {
+            return Result<TourSchedule>.Failure(ETourManagementError.AddParticipantFailed, e.Message);
         }
     }
 }
