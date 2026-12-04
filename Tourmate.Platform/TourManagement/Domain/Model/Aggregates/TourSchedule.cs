@@ -38,5 +38,58 @@ public partial class TourSchedule : AggregateRoot
     public TourSchedule(CreateTourScheduleCommand command) : this(command.TourId, command.DepartureDateTime, command.MaxCapacity)
     {
     }
+
+    public void changeDetails(DepartureDateTime departureDateTime, int maxCapacity)
+    {
+        if (maxCapacity <= 0)
+        {
+            throw new ArgumentException("Max capacity cannot be negative or zero");
+        }
+
+        DepartureDateTime = departureDateTime;
+        MaxCapacity = maxCapacity;
+    }
+
+    public void AddParticipant(Participant participant)
+    {
+        ArgumentNullException.ThrowIfNull(participant);
+
+        if (Status.Equals(ETourScheduleStatus.Closed))
+        {
+            throw new InvalidOperationException("This tour schedule is currently closed.");
+        }
+
+        if (Participants.Count >= MaxCapacity)
+        {
+            throw new InvalidOperationException("This tour schedule is already full.");
+        }
+
+        if(Participants.Any(p => p.UserId == participant.UserId))
+        {
+            throw new InvalidOperationException("This participant is already registered.");
+        }
+        
+        Participants.Add(participant);
+    }
+
+    public void Open()
+    {
+        if (Status == ETourScheduleStatus.Opened)
+        {
+            throw new InvalidOperationException("Tour schedule already opened.");
+        }
+
+        Status = ETourScheduleStatus.Opened;
+    }
+
+    public void Close()
+    {
+        if (Status == ETourScheduleStatus.Closed)
+        {
+            throw new InvalidOperationException("Tour schedule already closed.");
+        }
+        
+        Status = ETourScheduleStatus.Closed;
+    }
     
 }
