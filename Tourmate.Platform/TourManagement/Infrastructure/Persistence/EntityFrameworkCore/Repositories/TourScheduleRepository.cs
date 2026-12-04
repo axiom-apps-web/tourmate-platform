@@ -39,4 +39,13 @@ public class TourScheduleRepository(AppDbContext context)
             .Include(t => t.Participants)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task DeleteAllByTourIdAsync(TourId tourId, CancellationToken cancellationToken)
+    {
+        var schedules = await Context.Set<TourSchedule>()
+            .Where(t => t.TourId == tourId)
+            .ToListAsync(cancellationToken);
+        
+        Context.Set<TourSchedule>().RemoveRange(schedules);
+    }
 }

@@ -6,5 +6,5 @@ namespace Tourmate.Platform.TourManagement.Domain.Repositories;
 
 public interface ITourScheduleRepository : IBaseRepository<TourSchedule>
 {
-    
+    Task DeleteAllByTourIdAsync(TourId tourId, CancellationToken cancellationToken);
 }
