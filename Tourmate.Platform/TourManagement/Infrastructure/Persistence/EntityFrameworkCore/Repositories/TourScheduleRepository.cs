@@ -10,7 +10,14 @@ namespace Tourmate.Platform.TourManagement.Infrastructure.Persistence.EntityFram
 public class TourScheduleRepository(AppDbContext context)
 : BaseRepository<TourSchedule>(context), ITourScheduleRepository
 {
-    public async Task<TourSchedule?> FindByIdAsNoTrackingAsync(TourScheduleId id, CancellationToken cancellationToken = default)
+    public override async Task<TourSchedule?> FindByIdAsync(int id, CancellationToken cancellationToken = default)
+    {
+        return await Context.Set<TourSchedule>()
+            .Include(t => t.Participants)
+            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+    }
+
+    public override async Task<TourSchedule?> FindByIdAsNoTrackingAsync(int id, CancellationToken cancellationToken = default)
     {
         return await Context.Set<TourSchedule>()
             .AsNoTracking()
@@ -18,7 +25,14 @@ public class TourScheduleRepository(AppDbContext context)
             .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
     }
 
-    public async Task<List<TourSchedule>> FindAllAsNoTrackingAsync(CancellationToken cancellationToken)
+    public override async Task<IEnumerable<TourSchedule>> ListAsync(CancellationToken cancellationToken = default)
+    {
+        return await Context.Set<TourSchedule>()
+            .Include(t => t.Participants)
+            .ToListAsync(cancellationToken);
+    }
+
+    public override async Task<IEnumerable<TourSchedule>> ListAsNoTrackingAsync(CancellationToken cancellationToken = default)
     {
         return await Context.Set<TourSchedule>()
             .AsNoTracking()
