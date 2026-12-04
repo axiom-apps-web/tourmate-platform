@@ -72,6 +72,17 @@ public partial class TourSchedule : AggregateRoot
         Participants.Add(participant);
     }
 
+    public void RemoveParticipant(ParticipantId participantId)
+    {
+        if (!Participants.Any(p => p.Id == participantId))
+        {
+            throw new InvalidOperationException("This participant is not registered.");
+        }
+        
+        Participants.Remove(Participants.First(p => p.Id == participantId));
+        
+    }
+
     public void Open()
     {
         if (Status == ETourScheduleStatus.Opened)
