@@ -111,4 +111,23 @@ public class TourScheduleCommandService(
             return Result<TourSchedule>.Failure(ETourManagementError.AddParticipantFailed, e.Message);
         }
     }
+
+    public async Task<Result<TourSchedule>> Handle(RemoveParticipantCommand command, CancellationToken cancellationToken)
+    {
+        var tourSchedule = await tourScheduleRepository.FindByIdAsync(command.TourScheduleId, cancellationToken);
+        if (tourSchedule is null)
+            return Result<TourSchedule>.Failure(TourManagementErrors.TourScheduleNotFound,
+                ETourManagementError.TourScheduleNotFound);
+
+        try
+        {
+            tourSchedule.RemoveParticipant(command.ParticipantId);
+            await unitOfWork.CompleteAsync();
+            return Result<TourSchedule>.Success(tourSchedule);
+        }
+        catch (InvalidOperationException e)
+        {
+            return Result<TourSchedule>.Failure(ETourManagementError.RemoveParticipantFailed, e.Message);
+        }
+    }
 }
