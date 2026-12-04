@@ -9,7 +9,7 @@ public class TourScheduleCreatedEventHandler(ILogger<TourScheduleCreatedEventHan
     public Task Handle(TourScheduleCreatedEvent domainEvent, CancellationToken cancellationToken)
     {
         logger.LogInformation("Processing TourCreatedEvent for TourSchedule ID {TourScheduleId}, with Departure DateTime {DepartureDateTime} and Max capacity {MaxCapacity}", 
-            domainEvent.TourScheduleId, domainEvent.DepartureDateTime, domainEvent.MaxCapacity);
+            domainEvent.TourScheduleId, domainEvent.DepartureDateTime.Value, domainEvent.MaxCapacity);
 
         return Task.CompletedTask;
     }
