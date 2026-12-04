@@ -13,6 +13,7 @@ public enum ETourManagementError
     InvalidTourScheduleData,
     CloseTourScheduleFailed,
     AddParticipantFailed,
+    RemoveParticipantFailed,
     DatabaseError,
     InternalServerError
 }
