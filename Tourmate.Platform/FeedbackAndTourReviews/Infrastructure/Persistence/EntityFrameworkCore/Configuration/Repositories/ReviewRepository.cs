@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tourmate.Platform.FeedbackAndTourReviews.Domain.Model.Aggregates;
+using Tourmate.Platform.FeedbackAndTourReviews.Domain.Model.ValueObjects;
 using Tourmate.Platform.FeedbackAndTourReviews.Domain.Repositories;
 using Tourmate.Platform.Shared.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
 using Tourmate.Platform.Shared.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
@@ -57,5 +58,13 @@ public class ReviewRepository(AppDbContext context) : BaseRepository<Review>(con
             .AsNoTracking()
             .Where(review => review.TourId == tourId)
             .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> ExistsByUserIdAndTourIdAsync(UserId userId, TourId tourId,
+        CancellationToken cancellationToken = default)
+    {
+        return await Context.Set<Review>()
+            .AnyAsync(review => review.UserId == userId && review.TourId == tourId, cancellationToken);
     }
 }

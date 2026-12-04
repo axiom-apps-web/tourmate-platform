@@ -7,6 +7,9 @@ public enum FeedbackAndTourReviewsError
     CommentNotFound,
     InvalidRating,
     InvalidCommentContent,
+    CommentTooLong,
+    UserNotFound,
+    ReviewAlreadyExists,
     DatabaseError,
     InternalServerError,
 }

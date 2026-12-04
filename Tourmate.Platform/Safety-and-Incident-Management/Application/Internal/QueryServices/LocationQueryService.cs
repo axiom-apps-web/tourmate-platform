@@ -14,4 +14,9 @@ public class LocationQueryService(ILocationRepository locationRepository)
     {
         return await locationRepository.FindByIdAsync(id, cancellationToken);
     }
+
+    public async Task<IEnumerable<LocationRecord>> HandleGetFilteredAsync(int? incidentId, int? expeditionId, int? touristId, CancellationToken cancellationToken)
+    {
+        return await locationRepository.FindFilteredAsync(incidentId, expeditionId, touristId, cancellationToken);
+    }
 }

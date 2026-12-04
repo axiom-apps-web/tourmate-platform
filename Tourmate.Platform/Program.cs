@@ -29,6 +29,8 @@ using Tourmate.Platform.SubscriptionsAndPaymentManagement.Application.Internal.Q
 using Tourmate.Platform.SubscriptionsAndPaymentManagement.Application.QueryServices;
 using Tourmate.Platform.SubscriptionsAndPaymentManagement.Domain.Repositories;
 using Tourmate.Platform.SubscriptionsAndPaymentManagement.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
+using Tourmate.Platform.SubscriptionsAndPaymentManagement.Infrastructure.Persistence.EntityFrameworkCore.Seeding;
+
 
 using Tourmate.Platform.Resources.Errors;
 using Tourmate.Platform.Resources.Shared;
@@ -46,6 +48,19 @@ using Cortex.Mediator.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Scalar.AspNetCore;
+using Tourmate.Platform.TourManagement.Application.CommandServices;
+using Tourmate.Platform.Profiles.Application.CommandServices;
+using Tourmate.Platform.Profiles.Application.Internal.CommandServices;
+using Tourmate.Platform.Profiles.Application.Internal.QueryServices;
+using Tourmate.Platform.Profiles.Application.QueryServices;
+using Tourmate.Platform.Profiles.Domain.Repositories;
+using Tourmate.Platform.Profiles.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
+using Tourmate.Platform.TourManagement.Application.CommandService;
+using Tourmate.Platform.TourManagement.Application.Internal.CommandServices;
+using Tourmate.Platform.TourManagement.Application.Internal.QueryServices;
+using Tourmate.Platform.TourManagement.Application.QueryService;
+using Tourmate.Platform.TourManagement.Domain.Repositories;
+using Tourmate.Platform.TourManagement.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
 using Tourmate.Platform.TourMonitoring.Application.CommandServices;
 using Tourmate.Platform.TourMonitoring.Application.Internal.CommandServices;
 using Tourmate.Platform.TourMonitoring.Application.Internal.QueryServices;
@@ -134,6 +149,9 @@ builder.Services.AddScoped<DispatchDomainEventsInterceptor>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserCommandService, UserCommandService>();
 builder.Services.AddScoped<IUserQueryService, UserQueryService>();
+builder.Services.AddScoped<ITourGuideRepository, TourGuideRepository>();
+builder.Services.AddScoped<ITourGuideCommandService, TourGuideCommandService>();
+builder.Services.AddScoped<ITourGuideQueryService, TourGuideQueryService>();
 // TokenSettings Configuration
 
 builder.Services.Configure<TokenSettings>(builder.Configuration.GetSection("TokenSettings"));
@@ -170,17 +188,30 @@ builder.Services.AddScoped<IPaymentQueryService, PaymentQueryService>();
 // SafetyAndIncidentManagement Bounded Context Injection Configuration
 builder.Services.AddScoped<IIncidentRepository, IncidentRepository>();
 builder.Services.AddScoped<ILocationRepository, LocationRepository>();
-builder.Services.AddScoped<IncidentCommandService>();
-builder.Services.AddScoped<IncidentQueryService>();
-builder.Services.AddScoped<LocationCommandService>();
-builder.Services.AddScoped<LocationQueryService>();
+builder.Services.AddScoped<ISafetyAlertRepository, SafetyAlertRepository>();
+builder.Services.AddScoped<ITelemetryRepository, TelemetryRepository>();
+builder.Services.AddScoped<IWearableRepository, WearableRepository>();
+
+// TourManagement Bounded Context Injection Configuration
+builder.Services.AddScoped<ITourRepository, TourRepository>();
+builder.Services.AddScoped<ITourCommandService, TourCommandService>();
+builder.Services.AddScoped<ITourQueryService, TourQueryService>();
+builder.Services.AddScoped<ITourScheduleRepository, TourScheduleRepository>();
+builder.Services.AddScoped<ITourScheduleCommandService, TourScheduleCommandService>();
+builder.Services.AddScoped<ITourScheduleQueryService, TourScheduleQueryService>();
+builder.Services.AddScoped<IParticipantRepository, ParticipantRepository>();
+builder.Services.AddScoped<IParticipantCommandService, ParticipantCommandService>();
+builder.Services.AddScoped<IParticipantQueryService, ParticipantQueryService>();
 
 // TourMonitoring Bounded Context Injection Configuration
 builder.Services.AddScoped<IActiveTourRepository, ActiveTourRepository>();
 builder.Services.AddScoped<IActiveTourCommandService, ActiveTourCommandService>();
 builder.Services.AddScoped<IActiveTourQueryService, ActiveTourQueryService>();
 
-
+// Profiles Bounded Context Dependency Injection Configuration
+builder.Services.AddScoped<IProfileRepository, ProfileRepository>();
+builder.Services.AddScoped<IProfileCommandService, ProfileCommandService>();
+builder.Services.AddScoped<IProfileQueryService, ProfileQueryService>();
 // Mediator Configuration
 
 
@@ -203,6 +234,18 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<AppDbContext>();
     context.Database.Migrate();
+
+// Initialize missing TourMate subscription plans.
+    await PlanCatalogSeeder.SeedAsync(context);
+
+// Load sample subscriptions and payments only in Development.
+// These records are for academic demonstrations, not real transactions.
+    if (app.Environment.IsDevelopment())
+    {
+        await BillingDemoSeeder.SeedAsync(context);
+    }
+
+
 }
 
 // Configure the HTTP request pipeline.

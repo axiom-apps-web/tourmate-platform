@@ -16,14 +16,15 @@ namespace Tourmate.Platform.Iam.Domain.Model.Aggregates;
  */
 public partial class User : AggregateRoot
 {
-    public User() : this(string.Empty, string.Empty)
+    public User() : this(string.Empty, string.Empty, ERoles.Tourist)
     {
     }
 
-    public User(string username, string passwordHash)
+    public User(string username, string passwordHash, ERoles role)
     {
         Username = username;
         PasswordHash = passwordHash;
+        Role = role;
 
         if (!string.IsNullOrWhiteSpace(username))
         {
@@ -35,6 +36,9 @@ public partial class User : AggregateRoot
     public string Username { get; private set; }
 
     [JsonIgnore] public string PasswordHash { get; private set; }
+
+    public ERoles Role { get; private set; }
+
 
     /**
      * <summary>

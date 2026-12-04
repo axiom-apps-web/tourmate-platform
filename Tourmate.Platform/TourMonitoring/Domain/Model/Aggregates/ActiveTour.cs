@@ -16,14 +16,19 @@ public partial class ActiveTour: AggregateRoot
 
     }
     
-    public ActiveTour( TourScheduleId tourScheduleId, GuideId guideId, double currentLatitude, double currentLongitude) : this()
+    public ActiveTour(
+        TourScheduleId tourScheduleId,
+        GuideId guideId,
+        double currentLatitude,
+        double currentLongitude,
+        DateTimeOffset? startedAt = null) : this()
     {
         
         TourScheduleId = tourScheduleId;
         GuideId = guideId;
         CurrentLatitude = currentLatitude;
         CurrentLongitude = currentLongitude;
-        StartedAt = DateTimeOffset.UtcNow;
+        StartedAt = startedAt ?? DateTimeOffset.UtcNow;
         AddDomainEvent(new ActiveTourCreatedEvent(Id, TourScheduleId, GuideId));
     }
     
@@ -32,6 +37,15 @@ public partial class ActiveTour: AggregateRoot
     }
     
     public ActiveTour(CreateActiveTourCommand command) : this(command.TourScheduleId, command.GuideId, command.CurrentLatitude, command.CurrentLongitude)
+    {
+    }
+
+    public ActiveTour(CreateActiveTourCommand command, DateTimeOffset startedAt) : this(
+        command.TourScheduleId,
+        command.GuideId,
+        command.CurrentLatitude,
+        command.CurrentLongitude,
+        startedAt)
     {
     }
 

@@ -12,19 +12,32 @@ public record LocationResource(
     string ExpectedLongitude,
     string Alerts,
     string Telemetry,
-    string Wearables
+    string Wearables,
+    int? UserId,
+    double? DistanceFromRouteMeters,
+    int? HeartRate,
+    int? BloodOxygen,
+    string? Connectivity,
+    DateTimeOffset? LastSyncAt,
+    object[] ActiveAlerts
 );
 
 public record SaveLocationResource(
     int? IncidentId,
-    int ExpeditionId,
-    int TouristId,
+    int? ExpeditionId,
+    int? TouristId,
+    int? UserId,
     string Latitude,
     string Longitude,
     DateTimeOffset? RecordedAt,
-    string ExpectedLatitude,
-    string ExpectedLongitude,
-    string Alerts,
-    string Telemetry,
-    string Wearables
+    DateTimeOffset? LastSyncAt,
+    string? ExpectedLatitude,
+    string? ExpectedLongitude,
+    string? Alerts,
+    string? Telemetry,
+    string? Wearables,
+    double? DistanceFromRouteMeters,
+    int? HeartRate,
+    int? BloodOxygen,
+    string? Connectivity
 );
