@@ -1,3 +1,4 @@
+using Cortex.Mediator;
 using Tourmate.Platform.Shared.Application.Model;
 using Tourmate.Platform.Shared.Domain.Repositories;
 using Tourmate.Platform.TourManagement.Application.CommandServices;
@@ -6,6 +7,7 @@ using Tourmate.Platform.TourManagement.Domain.Model.Aggregates;
 using Tourmate.Platform.TourManagement.Domain.Model.Commands;
 using Tourmate.Platform.TourManagement.Domain.Model.Entities;
 using Tourmate.Platform.TourManagement.Domain.Model.Errors;
+using Tourmate.Platform.TourManagement.Domain.Model.Events;
 using Tourmate.Platform.TourManagement.Domain.Model.ValueObjects;
 using Tourmate.Platform.TourManagement.Domain.Repositories;
 
@@ -13,7 +15,8 @@ namespace Tourmate.Platform.TourManagement.Application.Internal.CommandServices;
 
 public class TourCommandService(
     ITourRepository tourRepository,
-    IUnitOfWork unitOfWork):  ITourCommandService
+    IUnitOfWork unitOfWork,
+    IMediator mediator):  ITourCommandService
 {
     public async Task<Result<Tour>> Handle(CreateTourCommand command, CancellationToken cancellationToken)
     {
@@ -22,6 +25,9 @@ public class TourCommandService(
             var tour = new Tour(command);
             await tourRepository.AddAsync(tour, cancellationToken);
             await unitOfWork.CompleteAsync(cancellationToken);
+
+            await mediator.PublishAsync(new TourCreatedEvent(tour.Id, tour.AgencyId, tour.Details.Title));
+            
             return Result<Tour>.Success(tour);
             
         }
