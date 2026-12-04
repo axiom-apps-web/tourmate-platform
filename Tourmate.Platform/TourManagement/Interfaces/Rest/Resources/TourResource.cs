@@ -8,5 +8,7 @@ public record TourResource(
     string Duration,
     string DifficultyLevel,
     string Status,
+    double Amount,
+    string Currency,
     List<CheckpointResource> Checkpoints
     );
