@@ -4,5 +4,8 @@ public enum EDifficultyLevel
 {
     Easy,
     Moderate,
-    Hard
+    Hard,
+    EASY,
+    MEDIUM,
+    HARD
 }
